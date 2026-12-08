@@ -36,6 +36,8 @@ input{font:16px Figtree,system-ui,sans-serif}
 #flareBtn svg{width:30px;height:30px}
 #flareBtn b{position:absolute;right:-2px;top:-2px;background:#c9372c;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px}
 #flareBtn.off{opacity:.35}
+#fetchBtn{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 250px);width:56px;height:56px;border-radius:50%;border:2px solid #e9e1d388;background:#17130acc;z-index:3;display:grid;place-items:center;cursor:pointer}
+#fetchBtn svg{width:34px;height:34px}
 #lampBtn{transform:translateX(calc(-100% - 8px));border-color:#ffd76a88;background:#17130acc}
 #lampBtn svg{width:32px;height:32px}
 #lampBtn.off{opacity:.45;border-color:#ffffff33}
@@ -53,6 +55,7 @@ input{font:16px Figtree,system-ui,sans-serif}
   </div>
 </div>
 <button id="lampBtn" class="hidden" aria-label="Lanterna"><svg viewBox="0 0 24 24"><path d="M3 9h8l6-4v14l-6-4H3z" fill="#ffd76a"/><path id="lampRays" d="M19 8l3-1.5M19 12h3.5M19 16l3 1.5" stroke="#ffd76a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+<button id="fetchBtn" class="hidden" aria-label="Busca"><svg viewBox="0 0 24 24"><ellipse cx="13" cy="14" rx="7" ry="4.5" fill="#e9e1d3"/><circle cx="6.5" cy="10" r="4" fill="#efe8db"/><ellipse cx="4" cy="8" rx="1.6" ry="3" fill="#b89f84"/><circle cx="3" cy="11" r="1.2" fill="#2a1f14"/><path d="M19 12c2-1 3-3 2.5-5" stroke="#e9e1d3" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="8" y="12.5" width="3" height="1.5" fill="#c0392b"/></svg></button>
 <button id="flareBtn" class="hidden" aria-label="Bengala"><svg viewBox="0 0 24 24"><path d="M10 10h4v12h-4z" fill="#c9372c"/><path d="M10 10h4v2h-4z" fill="#f4e3c1"/><path d="M12 1.5c2.2 2.6 3.2 4.3 3.2 5.8a3.2 3.2 0 0 1-6.4 0c0-1.5 1-3.2 3.2-5.8z" fill="#ffb347"/><path d="M12 5c1 1.2 1.4 2 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.4 1.4-2.6z" fill="#fff3c4"/></svg><b id="flareN">1</b></button>
 
 <style>
@@ -120,6 +123,7 @@ select.field{width:auto;min-width:150px}
   <p class="small" data-t="ctrlKeys"></p>
   <p class="small" data-t="ctrlFlare"></p>
   <p class="small" data-t="ctrlLamp"></p>
+  <p class="small" data-t="ctrlFetch"></p>
   <p class="small" data-t="zonesTxt"></p>
   <button class="big" data-back data-t="back"></button>
 </div>
@@ -128,6 +132,7 @@ select.field{width:auto;min-width:150px}
   <h2 data-t="adventure"></h2>
   <p class="tag" id="heroLine"></p>
   <div class="zl" id="zoneList"></div>
+  <button class="big" id="homeBtn"></button>
   <button class="big sec" id="memBtn"></button>
   <button class="big sec" id="nameBtn" data-t="changeName"></button>
   <button class="big sec" data-back data-t="back"></button>
@@ -251,22 +256,22 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}ca
 let lang=store.get('np_lang','gl');if(!L[lang])lang='gl';
 function t(k,v){let s=L[lang][k]??L.gl[k]??'';if(Array.isArray(s))return s;if(v!==undefined){if(typeof v==='object'){for(const q in v)s=s.split('{'+q+'}').join(v[q])}else s=s.split('{n}').join(v)}return s}
 const MEMLV=[2,5,7,10,12,15,18,20,23,26,28,31,30];
-Object.assign(L.gl,{heroQ:'Como te chamas?',cont:'Continuar',changeName:'Cambiar nome',memT:'Un recordo',memList:'Recordos',memNone:'Aínda non atopaches este recordo.',
+Object.assign(L.gl,{home:'Volta á casa',homeIntroT:'De volta á casa',homeIntro:'Agora toca subir. Avoa vai amodo, non oe nada e, cando se pon nerviosa, ladra. Por sorte cabe por calquera burato… e o seu fociño atopa as chaves mellor ca ninguén.',homeEndT:'Na casa',homeEndTxt:'Xa na casa. Avoa déitase na súa manta, ao pé da lareira, e en dous minutos ronca máis forte có avó.',needDog:'Falta Avoa!',dogLost:'Avoa asustouse e fuxiu!',dogFound:'Aquí estás, Avoa!',dogKey:'Avoa trouxo unha chave!',ctrlFetch:'Botón do can ou Q: Avoa vai buscar a chave máis próxima. Cabe polos buratos.',heroQ:'Como te chamas?',cont:'Continuar',changeName:'Cambiar nome',memT:'Un recordo',memList:'Recordos',memNone:'Aínda non atopaches este recordo.',
 storyIntroT:'A entrada das covas',storyIntro:'{n} leva toda a noite buscando a Avoa. Saíu detrás dun ruído raro e non volveu. Hai pegadas que baixan cara ás covas do pobo vello. Seguro que está aí abaixo.',
 zoneStory:['','Nas catacumbas cheira a humidade. Avoa odiaba a chuvia… pero non había poza que se lle resistise.','Chans de mármore, relucentes. Avoa escorregaba sempre nos chans encerados. Ogallá vaia con coidado.','Moi ao fondo óese algo. Un ronquido? Coñezo ese ronquido.'],
 mems:[['Unha manta vella','A manta de Avoa. Deitábase nela ao pé da lareira, enroladiña, e roncaba máis forte có avó.'],['Unha zapatilla','Unha zapatilla. Avoa sempre mas agachaba debaixo do sofá. Mamá dicía que eran cousas da idade.'],['Un pano','Cando Avoa me daba bicos deixábame a cara mollada. Eu queixábame, pero no fondo gustábame.'],['Un caramelo','Avoa non podía ver un doce sen pedilo. Poñía uns ollos… ninguén era quen de dicirlle que non.'],['Unha cunca','A súa cunca. Bebía amodiño, facendo un ruído que facía rir a toda a familia.'],['Un asubío','Cos anos Avoa xa case non oía. Había que chamala tres veces… ou asubiar con isto.'],['Unha alfombra','Avoa tiña os seus despistes. Papá dicía que a alfombra do corredor xa non tiña arranxo. Eu non dicía nada.'],['Un paraugas','Ese cheiro… Avoa cheiraba así cando volviamos do paseo baixo a chuvia. Ninguén máis o notaba, só eu.'],['Unha pelota','Unha pelota gastada. Xogabamos no xardín ata que se cansaba. Ultimamente cansábase moi axiña.'],['Un colar','O seu colar, co seu nome gravado. Avoa nunca o quitaba, nin sequera para durmir.'],['Un cepillo','Os domingos peiteaba a Avoa no patio e quedaba todo cheo de pelos brancos. A ela encantáballe.'],['Unhas pegadas','Estas pegadas son pequenas e redondas. Coñézoas ben. Xa case estou.'],['Unha caca','Isto… parece unha caca de Avoa. Recoñecería ese cheiro en calquera parte. Pobriña, debe estar en apuros.']],
 endT:'Avoa',endTxt:'Ao fondo de todo, na escuridade, algo move o rabo. É Avoa! Ladra unha vez, ronca e lámbelle a cara a {n}. Segue sen oír ben… pero recoñeceu o seu cheiro. Hora de volver á casa.'});
-Object.assign(L.es,{heroQ:'¿Cómo te llamas?',cont:'Continuar',changeName:'Cambiar nombre',memT:'Un recuerdo',memList:'Recuerdos',memNone:'Todavía no has encontrado este recuerdo.',
+Object.assign(L.es,{home:'Vuelta a casa',homeIntroT:'De vuelta a casa',homeIntro:'Ahora toca subir. Abuela va despacio, no oye nada y, cuando se pone nerviosa, ladra. Por suerte cabe por cualquier agujero… y su hocico encuentra las llaves mejor que nadie.',homeEndT:'En casa',homeEndTxt:'Ya en casa. Abuela se tumba en su manta, junto a la chimenea, y en dos minutos ronca más fuerte que el abuelo.',needDog:'¡Falta Abuela!',dogLost:'¡Abuela se asustó y huyó!',dogFound:'¡Aquí estás, Abuela!',dogKey:'¡Abuela ha traído una llave!',ctrlFetch:'Botón del perro o Q: Abuela va a buscar la llave más cercana. Cabe por los agujeros.',heroQ:'¿Cómo te llamas?',cont:'Continuar',changeName:'Cambiar nombre',memT:'Un recuerdo',memList:'Recuerdos',memNone:'Todavía no has encontrado este recuerdo.',
 storyIntroT:'La entrada de las cuevas',storyIntro:'{n} lleva toda la noche buscando a Abuela. Salió detrás de un ruido raro y no volvió. Hay huellas que bajan hacia las cuevas del pueblo viejo. Seguro que está ahí abajo.',
 zoneStory:['','En las catacumbas huele a humedad. Abuela odiaba la lluvia… pero no había charco que se le resistiera.','Suelos de mármol, relucientes. Abuela siempre resbalaba en los suelos encerados. Ojalá vaya con cuidado.','Muy al fondo se oye algo. ¿Un ronquido? Conozco ese ronquido.'],
 mems:[['Una manta vieja','La manta de Abuela. Se tumbaba en ella junto a la chimenea, hecha un ovillo, y roncaba más fuerte que el abuelo.'],['Una zapatilla','Una zapatilla. Abuela siempre me las escondía debajo del sofá. Mamá decía que eran cosas de la edad.'],['Un pañuelo','Cuando Abuela me daba besos me dejaba la cara mojada. Yo me quejaba, pero en el fondo me gustaba.'],['Un caramelo','Abuela no podía ver un dulce sin pedirlo. Ponía unos ojos… nadie era capaz de decirle que no.'],['Un cuenco','Su cuenco. Bebía despacito, haciendo un ruido que hacía reír a toda la familia.'],['Un silbato','Con los años Abuela ya casi no oía. Había que llamarla tres veces… o soplar esto.'],['Una alfombra','Abuela tenía sus despistes. Papá decía que la alfombra del pasillo ya no tenía arreglo. Yo no decía nada.'],['Un paraguas','Ese olor… Abuela olía así cuando volvíamos del paseo bajo la lluvia. Nadie más lo notaba, solo yo.'],['Una pelota','Una pelota gastada. Jugábamos en el jardín hasta que se cansaba. Últimamente se cansaba muy pronto.'],['Un collar','Su collar, con su nombre grabado. Abuela nunca se lo quitaba, ni siquiera para dormir.'],['Un cepillo','Los domingos peinaba a Abuela en el patio y quedaba todo lleno de pelos blancos. A ella le encantaba.'],['Unas huellas','Estas huellas son pequeñas y redondas. Las conozco bien. Ya casi estoy.'],['Una caca','Esto… parece una caca de Abuela. Reconocería ese olor en cualquier parte. Pobrecita, debe de estar en apuros.']],
 endT:'Abuela',endTxt:'Al fondo del todo, en la oscuridad, algo mueve el rabo. ¡Es Abuela! Ladra una vez, ronca y le lame la cara a {n}. Sigue sin oír bien… pero ha reconocido su olor. Hora de volver a casa.'});
-Object.assign(L.ca,{heroQ:'Com et dius?',cont:'Continuar',changeName:'Canviar el nom',memT:'Un record',memList:'Records',memNone:'Encara no has trobat aquest record.',
+Object.assign(L.ca,{home:'Tornada a casa',homeIntroT:'De tornada a casa',homeIntro:"Ara toca pujar. L'Àvia va a poc a poc, no hi sent gens i, quan es posa nerviosa, borda. Per sort cap per qualsevol forat… i el seu morro troba les claus millor que ningú.",homeEndT:'A casa',homeEndTxt:"Ja a casa. L'Àvia s'estira a la seva manta, al costat de la llar de foc, i en dos minuts ronca més fort que l'avi.",needDog:"Falta l'Àvia!",dogLost:"L'Àvia s'ha espantat i ha fugit!",dogFound:'Ets aquí, Àvia!',dogKey:"L'Àvia ha portat una clau!",ctrlFetch:"Botó del gos o Q: l'Àvia va a buscar la clau més propera. Cap pels forats.",heroQ:'Com et dius?',cont:'Continuar',changeName:'Canviar el nom',memT:'Un record',memList:'Records',memNone:'Encara no has trobat aquest record.',
 storyIntroT:"L'entrada de les coves",storyIntro:"{n} es passa tota la nit buscant l'Àvia. Va sortir darrere d'un soroll estrany i no ha tornat. Hi ha petjades que baixen cap a les coves del poble vell. Segur que és allà baix.",
 zoneStory:['',"A les catacumbes fa olor d'humitat. L'Àvia odiava la pluja… però no hi havia bassal que se li resistís.","Terres de marbre, lluents. L'Àvia sempre relliscava als terres encerats. Tant de bo vagi amb compte.","Molt al fons se sent alguna cosa. Un ronc? Conec aquest ronc."],
 mems:[['Una manta vella',"La manta de l'Àvia. S'hi estirava al costat de la llar de foc, feta una bola, i roncava més fort que l'avi."],['Una sabatilla',"Una sabatilla. L'Àvia sempre me les amagava sota el sofà. La mare deia que eren coses de l'edat."],['Un mocador',"Quan l'Àvia em feia petons em deixava la cara molla. Jo em queixava, però en el fons m'agradava."],['Un caramel',"L'Àvia no podia veure un dolç sense demanar-lo. Feia uns ulls… ningú no era capaç de dir-li que no."],['Un bol',"El seu bol. Bevia a poc a poc, fent un soroll que feia riure tota la família."],['Un xiulet',"Amb els anys l'Àvia gairebé no hi sentia. Calia cridar-la tres vegades… o bufar això."],['Una catifa',"L'Àvia tenia els seus despistos. El pare deia que la catifa del passadís ja no tenia remei. Jo no deia res."],['Un paraigua',"Aquesta olor… L'Àvia feia aquesta olor quan tornàvem de passejar sota la pluja. Ningú més se n'adonava, només jo."],['Una pilota',"Una pilota gastada. Jugàvem al jardí fins que es cansava. Últimament es cansava molt aviat."],['Un collaret',"El seu collaret, amb el seu nom gravat. L'Àvia no se'l treia mai, ni tan sols per dormir."],['Un raspall',"Els diumenges pentinava l'Àvia al pati i tot quedava ple de pèls blancs. A ella li encantava."],['Unes petjades',"Aquestes petjades són petites i rodones. Les conec bé. Ja gairebé hi soc."],['Una caca',"Això… sembla una caca de l'Àvia. Reconeixeria aquesta olor a qualsevol lloc. Pobreta, deu estar en un mal pas."]],
 endT:'Àvia',endTxt:"Al fons de tot, a la foscor, alguna cosa mou la cua. És l'Àvia! Borda un cop, ronca i llepa la cara de {n}. Continua sense sentir-hi bé… però ha reconegut la seva olor. Hora de tornar a casa."});
-Object.assign(L.eu,{heroQ:'Nola duzu izena?',cont:'Jarraitu',changeName:'Izena aldatu',memT:'Oroitzapen bat',memList:'Oroitzapenak',memNone:'Oraindik ez duzu oroitzapen hau aurkitu.',
+Object.assign(L.eu,{home:'Etxera itzulera',homeIntroT:'Etxerako bidean',homeIntro:'Orain igo egin behar da. Amona poliki doa, ez du ezer entzuten eta, urduri jartzen denean, zaunka egiten du. Zorionez edozein zulotatik sartzen da… eta bere muturrak inork baino hobeto aurkitzen ditu giltzak.',homeEndT:'Etxean',homeEndTxt:'Etxean azkenik. Amona bere mantan etzaten da, su ondoan, eta bi minututan aitona baino ozenago egiten du zurrunga.',needDog:'Amona falta da!',dogLost:'Amona beldurtu eta ihes egin du!',dogFound:'Hemen zaude, Amona!',dogKey:'Amonak giltza bat ekarri du!',ctrlFetch:'Txakurraren botoia edo Q: Amona hurbileneko giltzaren bila doa. Zuloetatik sartzen da.',heroQ:'Nola duzu izena?',cont:'Jarraitu',changeName:'Izena aldatu',memT:'Oroitzapen bat',memList:'Oroitzapenak',memNone:'Oraindik ez duzu oroitzapen hau aurkitu.',
 storyIntroT:'Kobazuloen sarrera',storyIntro:'Gau osoa daramazu Amonaren bila, {n}. Soinu arraro baten atzetik irten zen eta ez da itzuli. Herri zaharreko kobazuloetara jaisten diren aztarnak daude. Ziur hor behean dagoela.',
 zoneStory:['','Katakonbetan hezetasun usaina dago. Amonak gorroto zuen euria… baina putzu guztietan sartzen zen.','Marmolezko zoru distiratsuak. Amona beti irristatzen zen argizaritutako zoruetan. Kontuz ibil dadila.','Oso barruan zerbait entzuten da. Zurrunga bat? Zurrunga hori ezagutzen dut.'],
 mems:[['Manta zahar bat','Amonaren manta. Su ondoan etzaten zen, kiribilduta, eta aitona baino ozenago egiten zuen zurrunga.'],['Txapin bat','Txapin bat. Amonak beti sofaren azpian ezkutatzen zizkidan. Amak esaten zuen adinaren kontuak zirela.'],['Zapi bat','Amonak muxuak ematen zizkidanean aurpegia bustita uzten zidan. Kexatu egiten nintzen, baina barrutik gustatzen zitzaidan.'],['Gozoki bat','Amonak ezin zuen gozokirik ikusi eskatu gabe. Halako begiak jartzen zituen… inork ez zion ezetzik esaten.'],['Ontzi bat','Bere ontzia. Poliki edaten zuen, familia osoari barre eragiten zion soinua ateraz.'],['Txistu bat','Urteekin Amonak ia ez zuen entzuten. Hiru aldiz deitu behar zitzaion… edo hau jo.'],['Alfonbra bat','Amonak bere ahanzturak zituen. Aitak esaten zuen korridoreko alfonbrak ez zuela konponbiderik. Nik ez nuen ezer esaten.'],['Aterki bat','Usain hori… Amonak usain hori zuen euripean paseotik itzultzen ginenean. Beste inork ez zuen nabaritzen, nik bakarrik.'],['Pilota bat','Pilota higatu bat. Lorategian jolasten genuen nekatu arte. Azkenaldian oso azkar nekatzen zen.'],['Lepoko bat','Bere lepokoa, bere izena grabatuta. Amonak ez zuen inoiz kentzen, ezta lo egiteko ere.'],['Eskuila bat','Igandeetan Amona orrazten nuen patioan eta dena ile zuriz betetzen zen. Asko gustatzen zitzaion.'],['Aztarna batzuk','Aztarna hauek txikiak eta biribilak dira. Ondo ezagutzen ditut. Ia iritsi naiz.'],['Kaka bat','Hau… Amonaren kaka dirudi. Usain hori edonon ezagutuko nuke. Gaixoa, larri ibiliko da.']],
@@ -369,7 +374,10 @@ function makeMaze(cw,ch,r){
   return {g,gw,gh};
 }
 let M=null;
-function wall(x,y){x=Math.floor(x);y=Math.floor(y);if(!M||x<0||y<0||x>=M.gw||y>=M.gh)return true;return M.g[y*M.gw+x]===1}
+function wall(x,y){x=Math.floor(x);y=Math.floor(y);if(!M||x<0||y<0||x>=M.gw||y>=M.gh)return true;return M.g[y*M.gw+x]!==0}
+function dwall(x,y){x=Math.floor(x);y=Math.floor(y);if(!M||x<0||y<0||x>=M.gw||y>=M.gh)return true;return M.g[y*M.gw+x]===1}
+function bfsD(sx,sy){const {gw,gh,g}=M,d=new Int16Array(gw*gh).fill(-1),q=new Int32Array(gw*gh);let h=0,tl=0;const s=sy*gw+sx;if(s<0||s>=g.length)return d;d[s]=0;q[tl++]=s;
+  while(h<tl){const c=q[h++],cx=c%gw,cy=(c/gw)|0;for(const [dx,dy] of DIRS){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const n=ny*gw+nx;if(g[n]===1||d[n]>=0)continue;d[n]=d[c]+1;q[tl++]=n}}return d}
 function bfs(sx,sy){const {gw,gh,g}=M,d=new Int16Array(gw*gh).fill(-1),q=new Int32Array(gw*gh);let h=0,tl=0;const s=sy*gw+sx;d[s]=0;q[tl++]=s;
   while(h<tl){const c=q[h++],cx=c%gw,cy=(c/gw)|0;for(const [dx,dy] of DIRS){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const n=ny*gw+nx;if(g[n]||d[n]>=0)continue;d[n]=d[c]+1;q[tl++]=n}}return d}
 function castRay(x,y,ang,max){
@@ -385,13 +393,14 @@ let state='menu',mode='normal',level=1,lives=3,zone=0,LP=null;
 const P={x:1.5,y:1.5,a:0,walk:0,moving:false};
 let statues=[],spawnPos=[],items=[],torches=[],exitT={x:0,y:0},keysHave=0,keysNeed=0,battery=100,flares=1,flareList=[];
 let phase='lit',phaseT=0,phaseDur=1,flickOn=true,distF=null,distKey=-1,msg='',msg2='',msgT=0,msgDur=1,flash=0,flashCol='#fff',hbT=0,lockMsgT=0,poly=[];
-let critters=[],mothMsg=0,dailyT=0,dailyDeaths=0,dailyOfficial=false,lampOn=true,stepT=0,rings=[],seeT=0,lastNoise=0;
+let dog=null,homeK=1,critters=[],mothMsg=0,dailyT=0,dailyDeaths=0,dailyOfficial=false,lampOn=true,stepT=0,rings=[],seeT=0,lastNoise=0;
 function showMsg(a,d,b){msg=a;msg2=b||'';msgT=msgDur=d}
 const curRange=()=>battery>0?RANGE:2.2;
 
 function levelParams(Lv){const z=Math.min(3,Math.floor((Lv-1)/8)),k=(Lv-1)%8;
   return {zone:z,cs:7+Math.floor(k*.7)+z*2,nSt:Math.min(12,1+Math.floor(k/2)+z*2),keys:[1,1+(k>=5?1:0),2,3][z],bats:1+Math.floor(k/3)+(z?1:0),fl:z?1+Math.floor(k/4):0,
     litD:Math.max(2.4,5.5-k*.2-z*.6),darkD:Math.min(11,4+k*.35+z*1.2),spd:Math.min(3.6,1.5+k*.1+z*.45),fast:z>=2?.25+(z-2)*.15:0,mem:MEMLV.indexOf(Lv),moth:Lv>=13?(Lv>=21?2:1):0,shade:Lv>=25?1:0}}
+function homeParams(k){const z=3-Math.floor((k-1)/4),j=(k-1)%4;return {zone:z,cs:10+j+(3-z),nSt:Math.min(10,3+Math.floor(k/2)),keys:2,holes:k>=9?2:1,bats:2,fl:1,litD:Math.max(2.6,4.6-j*.3),darkD:Math.min(11,6+j*.6+(3-z)*.5),spd:Math.min(3.4,2.2+k*.06),fast:.15,moth:k>=5&&k<=12?1:0,shade:k<=4?1:0}}
 function dailyParams(){const d=new Date();return {zone:d.getDay()%4,cs:13,nSt:6,keys:2,bats:3,fl:2,litD:4,darkD:7,spd:2.6,fast:.2}}
 
 function genLevel(p,seed){
@@ -403,7 +412,10 @@ function genLevel(p,seed){
   const free=shuffle([...d.keys()].filter(i=>d[i]>3&&!isExit(i)),r),used=new Set();
   const take=pred=>{let i=free.find(k=>!used.has(k)&&pred(k));if(i===undefined)i=free.find(k=>!used.has(k));if(i===undefined)return null;used.add(i);return {x:i%M.gw+.5,y:((i/M.gw)|0)+.5}};
   spawnPos=[];for(let k=0;k<p.nSt;k++){const q=take(i=>d[i]>=Math.max(6,maxd*.3));if(q)spawnPos.push({...q,fast:r()<p.fast})}
-  items=[];for(let k=0;k<p.keys;k++){const q=take(i=>isDead(i)&&d[i]>=maxd*.4);if(q)items.push({t:'key',...q})}
+  items=[];const spT=new Set(spawnPos.map(q=>Math.floor(q.y)*M.gw+Math.floor(q.x)));
+  for(let k=0;k<(p.holes||0);k++){const de=free.find(i=>!used.has(i)&&isDead(i)&&d[i]>=maxd*.3);if(de===undefined)break;const x=de%M.gw,y=(de/M.gw)|0;let con=-1;for(const [dx,dy] of DIRS)if(!wall(x+dx,y+dy))con=(y+dy)*M.gw+x+dx;
+    used.add(de);if(con<0||spT.has(con)||con===M.gw+1)continue;M.g[con]=2;items.push({t:'key',x:x+.5,y:y+.5,hole:1})}
+  for(let k=items.length;k<p.keys;k++){const q=take(i=>isDead(i)&&d[i]>=maxd*.4);if(q)items.push({t:'key',...q})}
   if(p.mem>=0&&!(memMask()>>p.mem&1)){const q=take(i=>isDead(i)&&d[i]>=maxd*.25);if(q)items.push({t:'mem',i:p.mem,...q})}
   for(let k=0;k<p.bats;k++){const q=take(i=>d[i]>=5);if(q)items.push({t:'bat',...q})}
   for(let k=0;k<p.fl;k++){const q=take(isDead);if(q)items.push({t:'flare',...q})}
@@ -427,6 +439,7 @@ const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   if((e.code==='Space'||e.code==='KeyE')&&!e.repeat)useFlare();
   if(e.code==='KeyF'&&!e.repeat)toggleLamp();
+  if(e.code==='KeyQ'&&!e.repeat)dogFetch();
   if((e.code==='Escape'||e.code==='KeyP')&&state==='play')pause();else if(e.code==='Escape'&&state==='pause')resume()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const SR=56,sticks={move:{id:null,ox:0,oy:0,dx:0,dy:0},aim:{id:null,ox:0,oy:0,dx:0,dy:0}};
@@ -442,7 +455,7 @@ function clearSticks(){for(const k in sticks){sticks[k].id=null;sticks[k].dx=sti
 /* ================= pantallas ================= */
 const SCREENS=['start','howto','zones','multi','room','res','pause','story','hero'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));const ing=state==='play'||state==='pause';
-  $('hud').classList.toggle('hidden',!ing);$('flareBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lampBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lang').classList.toggle('hidden',id!=='start');$('langList').classList.add('hidden')}
+  $('hud').classList.toggle('hidden',!ing);$('flareBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lampBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('fetchBtn').classList.toggle('hidden',!ing||mode!=='home');$('lang').classList.toggle('hidden',id!=='start');$('langList').classList.add('hidden')}
 function showRes(title,lines,html,buttons){state=state==='play'?'res':state;
   $('res').innerHTML=`<h2>${esc(title)}</h2>${lines.map(l=>`<p class="tag">${esc(l)}</p>`).join('')}${html||''}`+buttons.map((b,i)=>`<button class="big${b.sec?' sec':''}" data-rb="${i}">${esc(b.label)}</button>`).join('');
   $('res').onclick=e=>{const b=e.target.closest('[data-rb]');if(b)buttons[+b.dataset.rb].fn()};show('res')}
@@ -451,14 +464,14 @@ $('howBtn').onclick=()=>show('howto');
 $('advBtn').onclick=()=>{renderZones();show('zones')};
 $('dailyBtn').onclick=()=>startDaily();
 $('multiBtn').onclick=()=>{$('nameIn').value=store.get('lbf_name','');$('multiErr').textContent='';show('multi')};
-function renderZones(){const mx=+store.get('lbf_max',1);$('heroLine').textContent=store.get('lbf_hero','')?hero():'';const mk=memMask();$('memBtn').textContent=t('memList')+' · '+t('mems').filter((_,i)=>mk>>i&1).length+'/'+t('mems').length;$('nameBtn').classList.toggle('hidden',!store.get('lbf_hero',''));
+function renderZones(){const mx=+store.get('lbf_max',1);const hb=$('homeBtn');hb.classList.toggle('hidden',!store.get('lbf_end',''));hb.textContent=t('home')+' · '+t('floor',17-Math.max(1,+store.get('lbf_home',1)));$('heroLine').textContent=store.get('lbf_hero','')?hero():'';const mk=memMask();$('memBtn').textContent=t('memList')+' · '+t('mems').filter((_,i)=>mk>>i&1).length+'/'+t('mems').length;$('nameBtn').classList.toggle('hidden',!store.get('lbf_hero',''));
   $('zoneList').innerHTML=ZONES.map((Z,i)=>`<button class="zb" data-z="${i}" ${mx>=i*8+1?'':'disabled'}><i style="background:${Z.chip}"></i><span>${esc(t('zones')[i])}<small>${esc(t('zoneRange',{a:i*8+1,b:i*8+8}))}</small></span></button>`).join('');}
-$('memBtn').onclick=showMemories;$('nameBtn').onclick=()=>askHero(()=>{renderZones();show('zones')});
+$('memBtn').onclick=showMemories;$('homeBtn').onclick=()=>{const k=+store.get('lbf_home',1);startHome(Math.floor((k-1)/4)*4+1)};$('nameBtn').onclick=()=>askHero(()=>{renderZones();show('zones')});
 $('zoneList').onclick=e=>{const b=e.target.closest('[data-z]');if(b&&!b.disabled)startAdventure(+b.dataset.z*8+1)};
 function pause(){if(mode==='multi'){$('pause').classList.remove('hidden');return}state='pause';clearSticks();show('pause')}
 function resume(){if(mode==='multi'){$('pause').classList.add('hidden');return}state='play';show(null)}
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('quitBtn').onclick=()=>{if(mode==='multi')leaveRoom();toMenu()};
-$('flareBtn').onclick=()=>useFlare();$('lampBtn').onclick=()=>toggleLamp();
+$('flareBtn').onclick=()=>useFlare();$('fetchBtn').onclick=()=>dogFetch();$('lampBtn').onclick=()=>toggleLamp();
 function toggleLamp(){if(state!=='play')return;lampOn=!lampOn;tone(lampOn?1500:900,.04,'square',.06);$('lampBtn').classList.toggle('off',!lampOn);$('lampRays').style.display=lampOn?'':'none'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&mode!=='multi')pause()});
 function toMenu(){state='menu';mode='normal';genLevel(levelParams(1),12345);resetPositions();setPhase('lit',999);show('start');applyLang()}
@@ -470,12 +483,56 @@ function zoneStoryIfAny(){if(level===1)showStory(t('storyIntroT'),t('storyIntro'
 function startLevel(newZone){genLevel(levelParams(level),Math.random()*1e9|0);battery=Math.max(battery,70);if(LP.fl)flares=Math.max(flares,1);resetPositions();setPhase('lit',4);
   showMsg(t('floor',level),2.6,(newZone||(level-1)%8===0)?t('zones')[zone]:t('hint'))}
 function levelDone(){sWin();flash=.8;flashCol='#ffe0a0';
-  if(level>=32){store.set('lbf_max',32);showStory(t('endT'),t('endTxt',{n:hero()}),()=>{state='res';showRes(t('win'),[t('winTxt')],'',[{label:t('menu'),fn:toMenu}])},DOG);[392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.5,'triangle',.12),600+i*180));return}
+  if(level>=32){store.set('lbf_max',32);store.set('lbf_end','1');showStory(t('endT'),t('endTxt',{n:hero()}),()=>{state='res';showRes(t('win'),[t('winTxt')],'',[{label:t('home'),fn:()=>startHome(1)},{label:t('menu'),fn:toMenu,sec:true}])},DOG);[392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.5,'triangle',.12),600+i*180));return}
   level++;if(level>+store.get('lbf_max',1))store.set('lbf_max',level);
   const nz=(level-1)%8===0;if(nz)lives=Math.max(lives,3);else if(lives<5&&level%4===0){lives++;}
   startLevel(nz);if(nz)zoneStoryIfAny()}
 function gameOver(){state='res';const zs=Math.floor((level-1)/8)*8+1;
   showRes(t('over'),[t('reached',level)],'',[{label:t('retryZone'),fn:()=>startAdventure(zs)},{label:t('menu'),fn:toMenu,sec:true}])}
+
+/* ================= volta á casa con Avoa ================= */
+function startHome(k){ac();mode='home';homeK=k;lives=3;battery=100;flares=1;startHomeLevel();state='play';clearSticks();show(null);
+  if(k===1)showStory(t('homeIntroT'),t('homeIntro'),resumePlay,DOG);else if((k-1)%4===0)showStory(t('zones')[3-Math.floor((k-1)/4)],t('homeIntro'),resumePlay)}
+function startHomeLevel(){genLevel(homeParams(homeK),Math.random()*1e9|0);battery=Math.max(battery,70);flares=Math.max(flares,1);resetPositions();setPhase('lit',4);
+  dog={x:1.5,y:1.5,tx:1,ty:1,a:0,st:'follow',barkT:18+Math.random()*10,carry:null,walk:0,df:null,dk:-1,whT:0,still:0};
+  showMsg(t('floor',17-homeK),2.6,t('zones')[zone])}
+function homeDone(){sWin();flash=.8;flashCol='#ffe0a0';
+  if(homeK>=16){store.set('lbf_home',16);showStory(t('homeEndT'),t('homeEndTxt'),()=>{state='res';showRes(t('homeEndT'),[t('winTxt')],'',[{label:t('menu'),fn:toMenu}])},DOG);return}
+  homeK++;if(homeK>+store.get('lbf_home',1))store.set('lbf_home',homeK);if((homeK-1)%4===0){lives=Math.max(lives,3);startHomeLevel();showStory(t('zones')[zone],t('homeIntro'),resumePlay)}else startHomeLevel()}
+function homeOver(){state='res';const zs=Math.floor((homeK-1)/4)*4+1;showRes(t('over'),[t('reached',17-homeK)],'',[{label:t('retryZone'),fn:()=>startHome(zs)},{label:t('menu'),fn:toMenu,sec:true}])}
+function dogFetch(){if(mode!=='home'||state!=='play'||!dog||dog.st==='lost')return;const ks=items.filter(i=>!i.got&&i.t==='key');if(!ks.length)return;
+  const df=bfsD(Math.floor(dog.x),Math.floor(dog.y));let best=null,bv=1e9;for(const k of ks){const v=df[Math.floor(k.y)*M.gw+Math.floor(k.x)];if(v>=0&&v<bv){bv=v;best=k}}if(!best)return;
+  dog.st='fetch';dog.goal=best;dog.df=bfsD(Math.floor(best.x),Math.floor(best.y));tone(900,.06,'sine',.08);setTimeout(()=>tone(1200,.08,'sine',.08),80)}
+function bark(){if(!dog)return;rings.push({x:dog.x,y:dog.y,r:6,t:.6});for(const s of statues)if(Math.hypot(s.x-dog.x,s.y-dog.y)<=6)alertSt(s,dog.x,dog.y);
+  tone(420,.09,'square',.12,260);setTimeout(()=>tone(380,.12,'square',.12,220),140)}
+function dogLost(){if(!dog||dog.st==='lost')return;if(dog.carry){const it=dog.carry;it.got=false;it.x=dog.x;it.y=dog.y;dog.carry=null}
+  let f=null;for(let k=0;k<80&&!f;k++){const x=1+(Math.random()*(M.gw-2)|0),y=1+(Math.random()*(M.gh-2)|0);if(!dwall(x,y)&&Math.hypot(x-P.x,y-P.y)>6)f={x:x+.5,y:y+.5}}
+  if(f){dog.x=f.x;dog.y=f.y;dog.tx=Math.floor(f.x);dog.ty=Math.floor(f.y)}dog.st='lost';dog.whT=1;showMsg(t('dogLost'),2);tone(700,.3,'sine',.12,300)}
+function stepDog(dt){const D=dog;if(!D)return;const dP=Math.hypot(P.x-D.x,P.y-D.y);
+  if(D.st==='lost'){D.whT-=dt;if(D.whT<=0){D.whT=3.5;const v=Math.max(.02,.12*(1-dP/14));tone(820,.25,'sine',v,600)}if(dP<.9){D.st='follow';showMsg(t('dogFound'),1.4);tone(500,.1,'square',.1)}return}
+  // ladridos: máis nerviosa canto máis lonxe estás
+  D.barkT-=dt*(dP>4?2.2:dP<1.6?.35:1);if(D.barkT<=0){D.barkT=22+Math.random()*18;bark()}
+  let goalTile=null,sp=2.4;
+  if(D.st==='follow'){if(dP>1.3){const k=Math.floor(P.y)*M.gw+Math.floor(P.x);if(k!==D.dk){D.dk=k;D.df=bfsD(Math.floor(P.x),Math.floor(P.y))}goalTile=true}
+    else{D.still+=dt;if(!P.moving&&D.still>.8){const near=items.filter(i=>!i.got&&(i.t==='key'||i.t==='mem')).sort((a,b)=>Math.hypot(a.x-D.x,a.y-D.y)-Math.hypot(b.x-D.x,b.y-D.y))[0];if(near)D.a+=angDiff(Math.atan2(near.y-D.y,near.x-D.x),D.a)*Math.min(1,dt*4);D.sniff=!!near}return}}
+  D.still=0;D.sniff=false;
+  if(D.st==='fetch'){const g=D.goal;if(!g||g.got){D.st='follow';return}if(Math.hypot(g.x-D.x,g.y-D.y)<.45){g.got=true;D.carry=g;D.st='return';D.dk=-1}goalTile=true;sp=2.7}
+  if(D.st==='return'){if(dP<1.1){if(D.carry){keysHave++;showMsg(t('dogKey'),1.4,keysHave+'/'+keysNeed);tone(880,.12,'triangle',.15);setTimeout(()=>tone(1320,.25,'triangle',.15),90)}D.carry=null;D.st='follow';return}
+    const k=Math.floor(P.y)*M.gw+Math.floor(P.x);if(k!==D.dk){D.dk=k;D.df=bfsD(Math.floor(P.x),Math.floor(P.y))}goalTile=true;sp=2.7}
+  if(!goalTile||!D.df)return;
+  let gx=D.tx+.5,gy=D.ty+.5;
+  if(Math.hypot(gx-D.x,gy-D.y)<.04){const here=D.df[D.ty*M.gw+D.tx];let bx=D.tx,by=D.ty,bv=here<0?1e9:here;for(const [dx,dy] of DIRS){const nx=D.tx+dx,ny=D.ty+dy;if(dwall(nx,ny))continue;const v=D.df[ny*M.gw+nx];if(v>=0&&v<bv){bv=v;bx=nx;by=ny}}D.tx=bx;D.ty=by;gx=bx+.5;gy=by+.5}
+  const dx=gx-D.x,dy=gy-D.y,d=Math.hypot(dx,dy);if(d>1e-4){const m=Math.min(sp*dt,d);D.x+=dx/d*m;D.y+=dy/d*m;D.a=Math.atan2(dy,dx);D.walk+=dt*14}}
+function drawDog(D,x,y){const r=T*.3;ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(r*.15,r*.25,r*1.2,r*.8,D.a,0,7);ctx.fill();ctx.rotate(D.a);
+  const st=Math.sin(D.walk)*r*.25,tw=Math.sin(performance.now()/(D.st==='lost'?400:110))*.6;
+  ctx.fillStyle='#d9cfbf';for(const [lx,ly] of [[r*.55,r*.42],[r*.55,-r*.42],[-r*.55,r*.42],[-r*.55,-r*.42]])circ(lx+(ly>0?st:-st),ly,r*.16,'#cfc4b2');
+  ctx.save();ctx.translate(-r*.9,0);ctx.rotate(tw);ctx.strokeStyle='#e9e1d3';ctx.lineWidth=r*.22;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-r*.5,r*.1,-r*.7,-r*.25);ctx.stroke();ctx.restore();
+  ctx.fillStyle='#e9e1d3';ctx.beginPath();ctx.ellipse(0,0,r*.95,r*.55,0,0,7);ctx.fill();ctx.fillStyle='#c0392b';ctx.fillRect(r*.55,-r*.42,r*.14,r*.84);
+  circ(r*.95,0,r*.42,'#efe8db');ctx.fillStyle='#b89f84';ctx.beginPath();ctx.ellipse(r*.82,-r*.38,r*.28,r*.14,.3,0,7);ctx.ellipse(r*.82,r*.38,r*.28,r*.14,-.3,0,7);ctx.fill();
+  circ(r*1.35,0,r*.11,'#2a1f14');circ(r*1.05,-r*.16,r*.06,'#2a1f14');circ(r*1.05,r*.16,r*.06,'#2a1f14');
+  if(D.carry){ctx.strokeStyle='#f2c84b';ctx.lineWidth=r*.15;ctx.beginPath();ctx.moveTo(r*1.3,-r*.3);ctx.lineTo(r*1.3,r*.3);ctx.stroke()}
+  if(D.sniff){const k=(performance.now()/500)%1;ctx.globalAlpha=1-k;circ(r*(1.6+k*.8),Math.sin(k*9)*r*.15,r*.08,'#e9e1d3');ctx.globalAlpha=1}
+  ctx.restore()}
 
 /* ================= reto diario ================= */
 function startDaily(){ac();mode='daily';battery=100;flares=0;dailyT=0;dailyDeaths=0;dailyOfficial=store.get('lbf_sent','')!==today();
@@ -607,7 +664,8 @@ function alertSt(s,x,y){const gx=Math.floor(x),gy=Math.floor(y);if(s.df&&s.gx===
 function seesPlayer(s,max){const d=Math.hypot(P.x-s.x,P.y-s.y);return d<=max&&castRay(s.x,s.y,Math.atan2(P.y-s.y,P.x-s.x),d)>=d-.3}
 function stepStatue(s,dt){
   const sp=LP.spd*(s.fast?1.45:1);let gx,gy;
-  if(seesPlayer(s,1.6)){gx=P.x;gy=P.y;s.tx=Math.floor(s.x);s.ty=Math.floor(s.y);alertSt(s,P.x,P.y)}
+  if(mode==='home'&&dog&&dog.st!=='lost'&&Math.hypot(dog.x-s.x,dog.y-s.y)<1.6&&!seesPlayer(s,1.6)){gx=dog.x;gy=dog.y;s.tx=Math.floor(s.x);s.ty=Math.floor(s.y)}
+  else if(seesPlayer(s,1.6)){gx=P.x;gy=P.y;s.tx=Math.floor(s.x);s.ty=Math.floor(s.y);alertSt(s,P.x,P.y)}
   else{gx=s.tx+.5;gy=s.ty+.5;
     if(Math.hypot(gx-s.x,gy-s.y)<.03){let bx=s.tx,by=s.ty;const opts=[];
       for(const [dx,dy] of DIRS){const nx=s.tx+dx,ny=s.ty+dy;if(!wall(nx,ny))opts.push([nx,ny])}
@@ -640,8 +698,9 @@ function updCritters(dt){
   mothMsg-=dt}
 function drawMoth(c,x,y){const w=Math.abs(Math.sin(c.ph))*T*.13+T*.03;ctx.fillStyle='rgba(235,225,200,.85)';ctx.beginPath();ctx.ellipse(x-w*.6,y,w,T*.07,.4,0,7);ctx.ellipse(x+w*.6,y,w,T*.07,-.4,0,7);ctx.fill();circ(x,y,T*.035,'#5a4a38')}
 function caughtLocal(){sCaught();flash=1;flashCol='#a00';try{navigator.vibrate&&navigator.vibrate(250)}catch(e){}
+  if(mode==='home'&&dog){dog.x=1.5;dog.y=1.5;dog.tx=1;dog.ty=1;dog.st='follow';if(dog.carry){dog.carry.got=false;dog.carry=null}}
   if(mode==='daily'){dailyDeaths++;resetPositions();setPhase('lit',3);showMsg(t('caught'),1.6);return}
-  lives--;if(lives<=0){gameOver();return}resetPositions();setPhase('lit',3.5);showMsg(t('caught'),1.8)}
+  lives--;if(lives<=0){mode==='home'?homeOver():gameOver();return}resetPositions();setPhase('lit',3.5);showMsg(t('caught'),1.8)}
 function update(dt){
   msgT=Math.max(0,msgT-dt);flash=Math.max(0,flash-dt*1.6);lockMsgT-=dt;
   const multi=mode==='multi',iAmH=!multi||me.role==='h',active=!multi||!(me.out||me.esc);
@@ -672,7 +731,9 @@ function update(dt){
   // estatuas IA
   if(!multi){seeT-=dt;if(seeT<=0){seeT=.4;const shining=phase!=='dark'||(lampOn&&battery>0);if(shining)for(const s of statues)if(seesPlayer(s,8))alertSt(s,P.x,P.y)}
     let nearest=99;
-    for(const s of statues){s.frozen=phase!=='dark'||litAt(s.x,s.y);if(!s.frozen){stepStatue(s,dt);const d=Math.hypot(P.x-s.x,P.y-s.y);nearest=Math.min(nearest,d);if(d<.6){caughtLocal();return}}}
+    if(mode==='home')stepDog(dt);
+    for(const s of statues){s.frozen=phase!=='dark'||litAt(s.x,s.y);if(!s.frozen){stepStatue(s,dt);const d=Math.hypot(P.x-s.x,P.y-s.y);nearest=Math.min(nearest,d);if(d<.6){caughtLocal();return}
+      if(dog&&mode==='home'&&dog.st!=='lost'&&Math.hypot(dog.x-s.x,dog.y-s.y)<.55)dogLost()}}
     for(const s of statues){const dx=P.x-s.x,dy=P.y-s.y,d=Math.hypot(dx,dy);if(d<.6&&d>1e-3){const nx=s.x+dx/d*.6,ny=s.y+dy/d*.6;if(freeAt(nx,ny)){P.x=nx;P.y=ny}}}
     if(critters.length)updCritters(dt);
     heartbeat(dt,nearest)}
@@ -686,6 +747,8 @@ function update(dt){
   // saída
   if(iAmH&&active&&Math.floor(P.x)===exitT.x&&Math.floor(P.y)===exitT.y){
     if(keysHave<keysNeed){if(lockMsgT<=0){showMsg(t('needKey'),1.4,keysHave+'/'+keysNeed);tone(140,.25,'square',.1);lockMsgT=2}}
+    else if(mode==='home'&&(!dog||dog.st==='lost'||Math.hypot(dog.x-P.x,dog.y-P.y)>2.5)){if(lockMsgT<=0){showMsg(t('needDog'),1.4);lockMsgT=2}}
+    else if(mode==='home')homeDone();
     else if(mode==='normal')levelDone();else if(mode==='daily')dailyDone();else{me.esc=true;emit('escape',{});show(null)}}
 }
 function heartbeat(dt,n){if(phase==='dark'&&n<5){hbT-=dt;if(hbT<=0){tone(62,.16,'sine',.18+.35*(1-n/5),38);hbT=.28+n*.13}}else hbT=0}
@@ -761,6 +824,7 @@ function render(){
     if(darkA>.5&&(coneOn||!l.me)){ctx.fillStyle=l.dim?'rgba(255,215,140,.05)':'rgba(255,215,140,.13)';fillPoly(ctx,pl,sx(l.x),sy(l.y))}}
   // entidades por fila con paredes 2.5D
   const ents=[];
+  if(mode==='home'&&dog)ents.push({y:dog.y,d:()=>drawDog(dog,sx(dog.x),sy(dog.y))});
   for(const s of statues)ents.push({y:s.y,d:()=>drawStatue(sx(s.x),sy(s.y),s.a,s.pose,s.fast)});
   for(const c of critters)if(c.t==='moth')ents.push({y:c.y+.6,d:()=>drawMoth(c,sx(c.x),sy(c.y))});
   if(mode==='multi'){for(const id in others){const o=others[id];if(o.out||o.esc)continue;
@@ -774,6 +838,7 @@ function render(){
     for(let x=x0;x<=x1;x++){if(y>=M.gh||!M.g[y*M.gw+x])continue;const px=Math.floor(sx(x)),py=Math.floor(sy(y)),v=(x+y)&1;
       ctx.drawImage(tiles.top[v],px,py-h,S,S);
       if(y+1<M.gh&&!M.g[(y+1)*M.gw+x]){ctx.drawImage(tiles.face[v],px,py+T-h,S,Math.ceil(h)+1)}
+      if(M.g[y*M.gw+x]===2){ctx.fillStyle='#050403';ctx.beginPath();ctx.ellipse(px+T/2,py+T/2-h,T*.26,T*.2,0,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.5;ctx.stroke();if(y+1<M.gh&&!M.g[(y+1)*M.gw+x]){ctx.beginPath();ctx.moveTo(px+T*.3,py+T);ctx.lineTo(px+T*.3,py+T-h*.5);ctx.arc(px+T/2,py+T-h*.5,T*.2,Math.PI,0);ctx.lineTo(px+T*.7,py+T);ctx.closePath();ctx.fill()}}
       else ctx.drawImage(tiles.top[v],0,0,TX,TX*WH,px,py+T-h,S,Math.ceil(h)+1);
       ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(px,py-h,S,2);if(!wall(x,y-1)){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(px,py-h-2,S,2)}}
     for(const tc of torches){if(tc.y!==y||tc.x<x0||tc.x>x1)continue;const fx=sx(tc.x+.5),fy=sy(tc.y+1)-h*.55;
@@ -814,12 +879,12 @@ function render(){
 function wrapText(s,x,y,mw,lh){const w=s.split(' ');let line='';for(const word of w){const tt=line?line+' '+word:word;if(ctx.measureText(tt).width>mw&&line){ctx.fillText(line,x,y);y+=lh;line=word}else line=tt}ctx.fillText(line,x,y)}
 function updateHud(){
   const multi=mode==='multi';
-  $('lvl').textContent=mode==='normal'?t('floor',level):mode==='daily'?t('daily'):(me.role==='h'?t('humans'):t('statues'));
-  $('hearts').textContent=mode==='normal'?'♥'.repeat(Math.max(0,lives)):'';
+  $('lvl').textContent=mode==='home'?t('floor',17-homeK):mode==='normal'?t('floor',level):mode==='daily'?t('daily'):(me.role==='h'?t('humans'):t('statues'));
+  $('hearts').textContent=mode==='normal'||mode==='home'?'♥'.repeat(Math.max(0,lives)):'';
   $('timer').textContent=mode==='daily'?fmt(dailyT):multi?fmt(Math.max(0,mLimit-(performance.now()-mT0)/1000)):'';
   $('keysTxt').textContent=keysHave+'/'+keysNeed;
   const bf=$('batfill');bf.style.width=battery+'%';bf.style.background=battery<20?'#e2534a':'#5fd37a';$('batChip').classList.toggle('hidden',multi&&me.role!=='h');
-  $('flareN').textContent=flares;$('flareBtn').classList.toggle('off',flares<=0);
+  $('fetchBtn').classList.toggle('hidden',mode!=='home'||state!=='play');$('flareN').textContent=flares;$('flareBtn').classList.toggle('off',flares<=0);
   $('extra').textContent=multi?t('humans')+': '+humansList().filter(h=>!h.out&&!h.esc).length+((me.out||me.esc)?' · '+t('spect'):''):'';
   const f=$('lightfill');f.style.width=Math.max(0,phaseT/phaseDur*100)+'%';const c=phase==='lit'?'#ffd76a':phase==='flicker'?(flickOn?'#ff9a3c':'#5a3a1a'):'#5b6cff';f.style.background=c;$('bulb').setAttribute('fill',phase==='dark'?'#555':c);
 }
