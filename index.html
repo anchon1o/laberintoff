@@ -126,7 +126,10 @@ select.field{width:auto;min-width:150px}
 
 <div id="zones" class="screen hidden">
   <h2 data-t="adventure"></h2>
+  <p class="tag" id="heroLine"></p>
   <div class="zl" id="zoneList"></div>
+  <button class="big sec" id="memBtn"></button>
+  <button class="big sec" id="nameBtn" data-t="changeName"></button>
   <button class="big sec" data-back data-t="back"></button>
 </div>
 
@@ -145,6 +148,11 @@ select.field{width:auto;min-width:150px}
 </div>
 
 <div id="room" class="screen hidden"></div>
+<style>.paper{width:min(420px,90vw);background:#efe3c8;color:#2a1f14;border-radius:6px;padding:22px 22px 18px;box-shadow:0 10px 30px #000a,inset 0 0 40px #c9b48a;transform:rotate(-1deg);text-align:left;font:17px/1.55 Georgia,serif}
+.paper small{display:block;font:700 13px Figtree,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a5a2a;margin-bottom:8px}
+.paper .obj{font:700 20px Cinzel,Georgia,serif;margin:0 0 6px;color:#4a3220}</style>
+<div id="story" class="screen hidden"></div>
+<div id="hero" class="screen hidden"><h2 data-t="heroQ"></h2><div class="panel"><input id="heroIn" class="field" maxlength="14" autocomplete="off"><button class="big" id="heroOk" data-t="cont" style="width:100%"></button><div class="err" id="heroErr"></div></div><button class="big sec" data-back data-t="back"></button></div>
 <div id="res" class="screen hidden"></div>
 
 <div id="pause" class="screen hidden">
@@ -242,6 +250,39 @@ eu:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><path 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let lang=store.get('np_lang','gl');if(!L[lang])lang='gl';
 function t(k,v){let s=L[lang][k]??L.gl[k]??'';if(Array.isArray(s))return s;if(v!==undefined){if(typeof v==='object'){for(const q in v)s=s.split('{'+q+'}').join(v[q])}else s=s.split('{n}').join(v)}return s}
+const MEMLV=[2,5,7,10,12,15,18,20,23,26,28,31];
+Object.assign(L.gl,{heroQ:'Como te chamas?',cont:'Continuar',changeName:'Cambiar nome',memT:'Un recordo',memList:'Recordos',memNone:'Aínda non atopaches este recordo.',
+storyIntroT:'A entrada das covas',storyIntro:'{n} leva toda a noite buscando a Avoa. Saíu detrás dun ruído raro e non volveu. Hai pegadas que baixan cara ás covas do pobo vello. Seguro que está aí abaixo.',
+zoneStory:['','Nas catacumbas cheira a humidade. Avoa odiaba a chuvia… pero non había poza que se lle resistise.','Chans de mármore, relucentes. Avoa escorregaba sempre nos chans encerados. Ogallá vaia con coidado.','Moi ao fondo óese algo. Un ronquido? Coñezo ese ronquido.'],
+mems:[['Unha manta vella','A manta de Avoa. Deitábase nela ao pé da lareira, enroladiña, e roncaba máis forte có avó.'],['Unha zapatilla','Unha zapatilla. Avoa sempre mas agachaba debaixo do sofá. Mamá dicía que eran cousas da idade.'],['Un pano','Cando Avoa me daba bicos deixábame a cara mollada. Eu queixábame, pero no fondo gustábame.'],['Un caramelo','Avoa non podía ver un doce sen pedilo. Poñía uns ollos… ninguén era quen de dicirlle que non.'],['Unha cunca','A súa cunca. Bebía amodiño, facendo un ruído que facía rir a toda a familia.'],['Un asubío','Cos anos Avoa xa case non oía. Había que chamala tres veces… ou asubiar con isto.'],['Unha alfombra','Avoa tiña os seus despistes. Papá dicía que a alfombra do corredor xa non tiña arranxo. Eu non dicía nada.'],['Un paraugas','Ese cheiro… Avoa cheiraba así cando volviamos do paseo baixo a chuvia. Ninguén máis o notaba, só eu.'],['Unha pelota','Unha pelota gastada. Xogabamos no xardín ata que se cansaba. Ultimamente cansábase moi axiña.'],['Un colar','O seu colar, co seu nome gravado. Avoa nunca o quitaba, nin sequera para durmir.'],['Un cepillo','Os domingos peiteaba a Avoa no patio e quedaba todo cheo de pelos brancos. A ela encantáballe.'],['Unhas pegadas','Estas pegadas son pequenas e redondas. Coñézoas ben. Xa case estou.']],
+endT:'Avoa',endTxt:'Ao fondo de todo, na escuridade, algo move o rabo. É Avoa! Ladra unha vez, ronca e lámbelle a cara a {n}. Segue sen oír ben… pero recoñeceu o seu cheiro. Hora de volver á casa.'});
+Object.assign(L.es,{heroQ:'¿Cómo te llamas?',cont:'Continuar',changeName:'Cambiar nombre',memT:'Un recuerdo',memList:'Recuerdos',memNone:'Todavía no has encontrado este recuerdo.',
+storyIntroT:'La entrada de las cuevas',storyIntro:'{n} lleva toda la noche buscando a Abuela. Salió detrás de un ruido raro y no volvió. Hay huellas que bajan hacia las cuevas del pueblo viejo. Seguro que está ahí abajo.',
+zoneStory:['','En las catacumbas huele a humedad. Abuela odiaba la lluvia… pero no había charco que se le resistiera.','Suelos de mármol, relucientes. Abuela siempre resbalaba en los suelos encerados. Ojalá vaya con cuidado.','Muy al fondo se oye algo. ¿Un ronquido? Conozco ese ronquido.'],
+mems:[['Una manta vieja','La manta de Abuela. Se tumbaba en ella junto a la chimenea, hecha un ovillo, y roncaba más fuerte que el abuelo.'],['Una zapatilla','Una zapatilla. Abuela siempre me las escondía debajo del sofá. Mamá decía que eran cosas de la edad.'],['Un pañuelo','Cuando Abuela me daba besos me dejaba la cara mojada. Yo me quejaba, pero en el fondo me gustaba.'],['Un caramelo','Abuela no podía ver un dulce sin pedirlo. Ponía unos ojos… nadie era capaz de decirle que no.'],['Un cuenco','Su cuenco. Bebía despacito, haciendo un ruido que hacía reír a toda la familia.'],['Un silbato','Con los años Abuela ya casi no oía. Había que llamarla tres veces… o soplar esto.'],['Una alfombra','Abuela tenía sus despistes. Papá decía que la alfombra del pasillo ya no tenía arreglo. Yo no decía nada.'],['Un paraguas','Ese olor… Abuela olía así cuando volvíamos del paseo bajo la lluvia. Nadie más lo notaba, solo yo.'],['Una pelota','Una pelota gastada. Jugábamos en el jardín hasta que se cansaba. Últimamente se cansaba muy pronto.'],['Un collar','Su collar, con su nombre grabado. Abuela nunca se lo quitaba, ni siquiera para dormir.'],['Un cepillo','Los domingos peinaba a Abuela en el patio y quedaba todo lleno de pelos blancos. A ella le encantaba.'],['Unas huellas','Estas huellas son pequeñas y redondas. Las conozco bien. Ya casi estoy.']],
+endT:'Abuela',endTxt:'Al fondo del todo, en la oscuridad, algo mueve el rabo. ¡Es Abuela! Ladra una vez, ronca y le lame la cara a {n}. Sigue sin oír bien… pero ha reconocido su olor. Hora de volver a casa.'});
+Object.assign(L.ca,{heroQ:'Com et dius?',cont:'Continuar',changeName:'Canviar el nom',memT:'Un record',memList:'Records',memNone:'Encara no has trobat aquest record.',
+storyIntroT:"L'entrada de les coves",storyIntro:"{n} es passa tota la nit buscant l'Àvia. Va sortir darrere d'un soroll estrany i no ha tornat. Hi ha petjades que baixen cap a les coves del poble vell. Segur que és allà baix.",
+zoneStory:['',"A les catacumbes fa olor d'humitat. L'Àvia odiava la pluja… però no hi havia bassal que se li resistís.","Terres de marbre, lluents. L'Àvia sempre relliscava als terres encerats. Tant de bo vagi amb compte.","Molt al fons se sent alguna cosa. Un ronc? Conec aquest ronc."],
+mems:[['Una manta vella',"La manta de l'Àvia. S'hi estirava al costat de la llar de foc, feta una bola, i roncava més fort que l'avi."],['Una sabatilla',"Una sabatilla. L'Àvia sempre me les amagava sota el sofà. La mare deia que eren coses de l'edat."],['Un mocador',"Quan l'Àvia em feia petons em deixava la cara molla. Jo em queixava, però en el fons m'agradava."],['Un caramel',"L'Àvia no podia veure un dolç sense demanar-lo. Feia uns ulls… ningú no era capaç de dir-li que no."],['Un bol',"El seu bol. Bevia a poc a poc, fent un soroll que feia riure tota la família."],['Un xiulet',"Amb els anys l'Àvia gairebé no hi sentia. Calia cridar-la tres vegades… o bufar això."],['Una catifa',"L'Àvia tenia els seus despistos. El pare deia que la catifa del passadís ja no tenia remei. Jo no deia res."],['Un paraigua',"Aquesta olor… L'Àvia feia aquesta olor quan tornàvem de passejar sota la pluja. Ningú més se n'adonava, només jo."],['Una pilota',"Una pilota gastada. Jugàvem al jardí fins que es cansava. Últimament es cansava molt aviat."],['Un collaret',"El seu collaret, amb el seu nom gravat. L'Àvia no se'l treia mai, ni tan sols per dormir."],['Un raspall',"Els diumenges pentinava l'Àvia al pati i tot quedava ple de pèls blancs. A ella li encantava."],['Unes petjades',"Aquestes petjades són petites i rodones. Les conec bé. Ja gairebé hi soc."]],
+endT:'Àvia',endTxt:"Al fons de tot, a la foscor, alguna cosa mou la cua. És l'Àvia! Borda un cop, ronca i llepa la cara de {n}. Continua sense sentir-hi bé… però ha reconegut la seva olor. Hora de tornar a casa."});
+Object.assign(L.eu,{heroQ:'Nola duzu izena?',cont:'Jarraitu',changeName:'Izena aldatu',memT:'Oroitzapen bat',memList:'Oroitzapenak',memNone:'Oraindik ez duzu oroitzapen hau aurkitu.',
+storyIntroT:'Kobazuloen sarrera',storyIntro:'Gau osoa daramazu Amonaren bila, {n}. Soinu arraro baten atzetik irten zen eta ez da itzuli. Herri zaharreko kobazuloetara jaisten diren aztarnak daude. Ziur hor behean dagoela.',
+zoneStory:['','Katakonbetan hezetasun usaina dago. Amonak gorroto zuen euria… baina putzu guztietan sartzen zen.','Marmolezko zoru distiratsuak. Amona beti irristatzen zen argizaritutako zoruetan. Kontuz ibil dadila.','Oso barruan zerbait entzuten da. Zurrunga bat? Zurrunga hori ezagutzen dut.'],
+mems:[['Manta zahar bat','Amonaren manta. Su ondoan etzaten zen, kiribilduta, eta aitona baino ozenago egiten zuen zurrunga.'],['Txapin bat','Txapin bat. Amonak beti sofaren azpian ezkutatzen zizkidan. Amak esaten zuen adinaren kontuak zirela.'],['Zapi bat','Amonak muxuak ematen zizkidanean aurpegia bustita uzten zidan. Kexatu egiten nintzen, baina barrutik gustatzen zitzaidan.'],['Gozoki bat','Amonak ezin zuen gozokirik ikusi eskatu gabe. Halako begiak jartzen zituen… inork ez zion ezetzik esaten.'],['Ontzi bat','Bere ontzia. Poliki edaten zuen, familia osoari barre eragiten zion soinua ateraz.'],['Txistu bat','Urteekin Amonak ia ez zuen entzuten. Hiru aldiz deitu behar zitzaion… edo hau jo.'],['Alfonbra bat','Amonak bere ahanzturak zituen. Aitak esaten zuen korridoreko alfonbrak ez zuela konponbiderik. Nik ez nuen ezer esaten.'],['Aterki bat','Usain hori… Amonak usain hori zuen euripean paseotik itzultzen ginenean. Beste inork ez zuen nabaritzen, nik bakarrik.'],['Pilota bat','Pilota higatu bat. Lorategian jolasten genuen nekatu arte. Azkenaldian oso azkar nekatzen zen.'],['Lepoko bat','Bere lepokoa, bere izena grabatuta. Amonak ez zuen inoiz kentzen, ezta lo egiteko ere.'],['Eskuila bat','Igandeetan Amona orrazten nuen patioan eta dena ile zuriz betetzen zen. Asko gustatzen zitzaion.'],['Aztarna batzuk','Aztarna hauek txikiak eta biribilak dira. Ondo ezagutzen ditut. Ia iritsi naiz.']],
+endT:'Amona',endTxt:'Hondo-hondoan, ilunpean, zerbaitek isatsa mugitzen du. Amona da! Behin zaunka egin, zurrunga egin eta aurpegia miazkatzen dizu, {n}. Oraindik ez du ondo entzuten… baina zure usaina ezagutu du. Etxera itzultzeko ordua.'});
+const hero=()=>store.get('lbf_hero','')||'Brais';
+const memMask=()=>+store.get('lbf_mems',0)||0;
+const DOG='<svg viewBox="0 0 160 110" width="180" aria-hidden="true" style="display:block;margin:6px auto"><ellipse cx="80" cy="100" rx="62" ry="7" fill="#0003"/><path d="M118 62c16-10 22-24 18-34" stroke="#d8cfc0" stroke-width="9" fill="none" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-12 118 62;14 118 62;-12 118 62" dur=".5s" repeatCount="indefinite"/></path><ellipse cx="82" cy="70" rx="44" ry="24" fill="#e9e1d3"/><rect x="50" y="78" width="12" height="22" rx="5" fill="#e9e1d3"/><rect x="100" y="78" width="12" height="22" rx="5" fill="#e9e1d3"/><circle cx="42" cy="50" r="22" fill="#efe8db"/><ellipse cx="26" cy="58" rx="12" ry="9" fill="#e2d9c9"/><circle cx="17" cy="56" r="5" fill="#2a1f14"/><path d="M52 34c12-4 16 18 8 26" fill="#b89f84"/><circle cx="38" cy="45" r="3.5" fill="#2a1f14"/><path d="M28 66c4 6 10 6 13 1" stroke="#c0796a" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="50" y="64" width="22" height="6" rx="3" fill="#c0392b"/><circle cx="61" cy="72" r="4" fill="#f2c84b"/></svg>';
+function showStory(title,text,after,extra){state='story';clearSticks();
+  $('story').innerHTML=`<div class="paper"><small>${esc(title)}</small>${extra||''}<p>${esc(text)}</p></div><button class="big" id="stOk">${esc(t('cont'))}</button>`;
+  show('story');$('stOk').onclick=after}
+function resumePlay(){state='play';show(null)}
+function askHero(cb){$('heroIn').value=store.get('lbf_hero','');show('hero');$('heroIn').focus();
+  $('heroOk').onclick=()=>{const n=$('heroIn').value.trim().slice(0,14);if(!n){$('heroErr').textContent=t('needName');return}$('heroErr').textContent='';store.set('lbf_hero',n);cb()}}
+function showMemories(){const mk=memMask(),ms=t('mems');
+  showRes(t('memList'),[`${ms.filter((_,i)=>mk>>i&1).length}/${ms.length}`],`<div class="panel">${ms.map((m,i)=>mk>>i&1?`<p><b>${esc(m[0])}</b><br><span class="small">${esc(m[1])}</span></p>`:`<p class="small">${i+1}. ${esc(t('memNone'))}</p>`).join('')}</div>`,[{label:t('back'),fn:()=>{renderZones();show('zones')}}])}
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
@@ -349,7 +390,7 @@ const curRange=()=>battery>0?RANGE:2.2;
 
 function levelParams(Lv){const z=Math.min(3,Math.floor((Lv-1)/8)),k=(Lv-1)%8;
   return {zone:z,cs:7+Math.floor(k*.7)+z*2,nSt:Math.min(12,1+Math.floor(k/2)+z*2),keys:[1,1+(k>=5?1:0),2,3][z],bats:1+Math.floor(k/3)+(z?1:0),fl:z?1+Math.floor(k/4):0,
-    litD:Math.max(2.4,5.5-k*.2-z*.6),darkD:Math.min(11,4+k*.35+z*1.2),spd:Math.min(3.6,1.5+k*.1+z*.45),fast:z>=2?.25+(z-2)*.15:0,moth:Lv>=13?(Lv>=21?2:1):0,shade:Lv>=25?1:0}}
+    litD:Math.max(2.4,5.5-k*.2-z*.6),darkD:Math.min(11,4+k*.35+z*1.2),spd:Math.min(3.6,1.5+k*.1+z*.45),fast:z>=2?.25+(z-2)*.15:0,mem:MEMLV.indexOf(Lv),moth:Lv>=13?(Lv>=21?2:1):0,shade:Lv>=25?1:0}}
 function dailyParams(){const d=new Date();return {zone:d.getDay()%4,cs:13,nSt:6,keys:2,bats:3,fl:2,litD:4,darkD:7,spd:2.6,fast:.2}}
 
 function genLevel(p,seed){
@@ -362,6 +403,7 @@ function genLevel(p,seed){
   const take=pred=>{let i=free.find(k=>!used.has(k)&&pred(k));if(i===undefined)i=free.find(k=>!used.has(k));if(i===undefined)return null;used.add(i);return {x:i%M.gw+.5,y:((i/M.gw)|0)+.5}};
   spawnPos=[];for(let k=0;k<p.nSt;k++){const q=take(i=>d[i]>=Math.max(6,maxd*.3));if(q)spawnPos.push({...q,fast:r()<p.fast})}
   items=[];for(let k=0;k<p.keys;k++){const q=take(i=>isDead(i)&&d[i]>=maxd*.4);if(q)items.push({t:'key',...q})}
+  if(p.mem>=0&&!(memMask()>>p.mem&1)){const q=take(i=>isDead(i)&&d[i]>=maxd*.25);if(q)items.push({t:'mem',i:p.mem,...q})}
   for(let k=0;k<p.bats;k++){const q=take(i=>d[i]>=5);if(q)items.push({t:'bat',...q})}
   for(let k=0;k<p.fl;k++){const q=take(isDead);if(q)items.push({t:'flare',...q})}
   keysNeed=items.filter(i=>i.t==='key').length;keysHave=0;
@@ -397,7 +439,7 @@ cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
 function clearSticks(){for(const k in sticks){sticks[k].id=null;sticks[k].dx=sticks[k].dy=0}}
 
 /* ================= pantallas ================= */
-const SCREENS=['start','howto','zones','multi','room','res','pause'];
+const SCREENS=['start','howto','zones','multi','room','res','pause','story','hero'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));const ing=state==='play'||state==='pause';
   $('hud').classList.toggle('hidden',!ing);$('flareBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lampBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lang').classList.toggle('hidden',id!=='start');$('langList').classList.add('hidden')}
 function showRes(title,lines,html,buttons){state=state==='play'?'res':state;
@@ -408,8 +450,9 @@ $('howBtn').onclick=()=>show('howto');
 $('advBtn').onclick=()=>{renderZones();show('zones')};
 $('dailyBtn').onclick=()=>startDaily();
 $('multiBtn').onclick=()=>{$('nameIn').value=store.get('lbf_name','');$('multiErr').textContent='';show('multi')};
-function renderZones(){const mx=+store.get('lbf_max',1);
+function renderZones(){const mx=+store.get('lbf_max',1);$('heroLine').textContent=store.get('lbf_hero','')?hero():'';const mk=memMask();$('memBtn').textContent=t('memList')+' · '+t('mems').filter((_,i)=>mk>>i&1).length+'/12';$('nameBtn').classList.toggle('hidden',!store.get('lbf_hero',''));
   $('zoneList').innerHTML=ZONES.map((Z,i)=>`<button class="zb" data-z="${i}" ${mx>=i*8+1?'':'disabled'}><i style="background:${Z.chip}"></i><span>${esc(t('zones')[i])}<small>${esc(t('zoneRange',{a:i*8+1,b:i*8+8}))}</small></span></button>`).join('');}
+$('memBtn').onclick=showMemories;$('nameBtn').onclick=()=>askHero(()=>{renderZones();show('zones')});
 $('zoneList').onclick=e=>{const b=e.target.closest('[data-z]');if(b&&!b.disabled)startAdventure(+b.dataset.z*8+1)};
 function pause(){if(mode==='multi'){$('pause').classList.remove('hidden');return}state='pause';clearSticks();show('pause')}
 function resume(){if(mode==='multi'){$('pause').classList.add('hidden');return}state='play';show(null)}
@@ -420,14 +463,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 function toMenu(){state='menu';mode='normal';genLevel(levelParams(1),12345);resetPositions();setPhase('lit',999);show('start');applyLang()}
 
 /* ================= modo aventura ================= */
-function startAdventure(lv){ac();mode='normal';level=lv;lives=3;battery=100;flares=1;startLevel(true);state='play';clearSticks();show(null)}
+function startAdventure(lv){if(!store.get('lbf_hero','')){askHero(()=>startAdventure(lv));return}
+  ac();mode='normal';level=lv;lives=3;battery=100;flares=1;startLevel(true);state='play';clearSticks();show(null);zoneStoryIfAny()}
+function zoneStoryIfAny(){if(level===1)showStory(t('storyIntroT'),t('storyIntro',{n:hero()}),resumePlay);else if((level-1)%8===0){const z=(level-1)/8;showStory(t('zones')[z],t('zoneStory')[z],resumePlay)}}
 function startLevel(newZone){genLevel(levelParams(level),Math.random()*1e9|0);battery=Math.max(battery,70);if(LP.fl)flares=Math.max(flares,1);resetPositions();setPhase('lit',4);
   showMsg(t('floor',level),2.6,(newZone||(level-1)%8===0)?t('zones')[zone]:t('hint'))}
 function levelDone(){sWin();flash=.8;flashCol='#ffe0a0';
-  if(level>=32){store.set('lbf_max',32);state='res';showRes(t('win'),[t('winTxt')],'',[{label:t('menu'),fn:toMenu}]);return}
+  if(level>=32){store.set('lbf_max',32);showStory(t('endT'),t('endTxt',{n:hero()}),()=>{state='res';showRes(t('win'),[t('winTxt')],'',[{label:t('menu'),fn:toMenu}])},DOG);[392,494,587,784].forEach((f,i)=>setTimeout(()=>tone(f,.5,'triangle',.12),600+i*180));return}
   level++;if(level>+store.get('lbf_max',1))store.set('lbf_max',level);
   const nz=(level-1)%8===0;if(nz)lives=Math.max(lives,3);else if(lives<5&&level%4===0){lives++;}
-  startLevel(nz)}
+  startLevel(nz);if(nz)zoneStoryIfAny()}
 function gameOver(){state='res';const zs=Math.floor((level-1)/8)*8+1;
   showRes(t('over'),[t('reached',level)],'',[{label:t('retryZone'),fn:()=>startAdventure(zs)},{label:t('menu'),fn:toMenu,sec:true}])}
 
@@ -618,6 +663,7 @@ function update(dt){
   if(mode==='daily')dailyT+=dt;
   // obxectos
   if(iAmH&&active)items.forEach((it,i)=>{if(it.got||Math.hypot(it.x-P.x,it.y-P.y)>.5)return;
+    if(it.t==='mem'){it.got=true;store.set('lbf_mems',memMask()|(1<<it.i));[523,659,880].forEach((f,k)=>setTimeout(()=>tone(f,.4,'sine',.08),k*120));const m=t('mems')[it.i];showStory(t('memT'),m[1],resumePlay,`<p class="obj">${esc(m[0])}</p>`);return}
     if(it.t==='bat'){battery=Math.min(100,battery+50);showMsg(t('bat'),1);tone(660,.1,'square',.08);setTimeout(()=>tone(990,.1,'square',.08),70)}
     if(it.t==='flare'){flares++;showMsg(t('flareGot'),1);tone(520,.15,'triangle',.12)}
     if(it.t==='key'){tone(880,.12,'triangle',.15);setTimeout(()=>tone(1320,.25,'triangle',.15),90)}
@@ -676,9 +722,10 @@ function drawStatue(x,y,a,pose,fast,eyes){
   ctx.restore();
 }
 function drawItem(it,x,y,tm){const b=Math.sin(tm*3+it.x)*T*.04,s=T*.24;ctx.save();ctx.translate(x,y+b);
-  const col=it.t==='key'?'255,205,80':it.t==='bat'?'120,230,140':'255,110,80';const gl=ctx.createRadialGradient(0,0,1,0,0,T*.5);gl.addColorStop(0,`rgba(${col},.5)`);gl.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=gl;ctx.fillRect(-T*.5,-T*.5,T,T);
+  const col=it.t==='key'?'255,205,80':it.t==='bat'?'120,230,140':it.t==='mem'?'170,200,255':'255,110,80';const gl=ctx.createRadialGradient(0,0,1,0,0,T*.5);gl.addColorStop(0,`rgba(${col},.5)`);gl.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=gl;ctx.fillRect(-T*.5,-T*.5,T,T);
   if(it.t==='key'){ctx.rotate(-.5);ctx.strokeStyle='#f2c84b';ctx.lineWidth=s*.32;ctx.lineCap='round';ctx.beginPath();ctx.arc(-s*.6,0,s*.42,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(-s*.18,0);ctx.lineTo(s*1.1,0);ctx.moveTo(s*.72,0);ctx.lineTo(s*.72,s*.48);ctx.moveTo(s*1.05,0);ctx.lineTo(s*1.05,s*.38);ctx.stroke();if(Math.sin(tm*4+it.y)>.7)circ(-s*.9,-s*.5,s*.12,'#fff')}
   if(it.t==='bat'){ctx.rotate(.4);ctx.fillStyle='#222';ctx.fillRect(-s*.9,-s*.42,s*1.75,s*.84);ctx.fillStyle='#5fd37a';ctx.fillRect(-s*.8,-s*.3,s*1.1,s*.6);ctx.fillStyle='#bbb';ctx.fillRect(s*.85,-s*.18,s*.22,s*.36)}
+  if(it.t==='mem'){ctx.rotate(-.2);ctx.fillStyle='#efe3c8';ctx.fillRect(-s*.7,-s*.55,s*1.4,s*1.1);ctx.fillStyle='#8a7a66';ctx.fillRect(-s*.55,-s*.4,s*1.1,s*.7);ctx.fillStyle='#d8cfc0';ctx.beginPath();ctx.arc(-s*.1,-s*.05,s*.22,0,7);ctx.fill();if(Math.sin(tm*3+it.x)>.6)circ(s*.6,-s*.6,s*.12,'#fff')}
   if(it.t==='flare'){ctx.rotate(.6);ctx.fillStyle='#c9372c';ctx.fillRect(-s,-s*.22,s*1.7,s*.44);ctx.fillStyle='#f4e3c1';ctx.fillRect(s*.7,-s*.22,s*.3,s*.44)}
   ctx.restore()}
 function drawExit(ex,ey,open,tm){const s=T;ctx.fillStyle='#070504';ctx.fillRect(ex-s*.46,ey-s*.46,s*.92,s*.92);
