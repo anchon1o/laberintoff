@@ -32,10 +32,13 @@ input{font:16px Figtree,system-ui,sans-serif}
 .bar>span{display:block;height:100%;width:100%}
 .ib{pointer-events:auto;width:44px;height:44px;border-radius:12px;border:1px solid #ffffff2a;background:#0008;color:#efe7d6;display:grid;place-items:center;cursor:pointer}
 .ib svg{width:20px;height:20px}
-#flareBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);width:64px;height:64px;border-radius:50%;border:2px solid #ff8a6a88;background:#1a0c0acc;z-index:3;display:grid;place-items:center;cursor:pointer;color:#fff;font:700 14px Figtree,system-ui,sans-serif}
+#lampBtn,#flareBtn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(8px);width:64px;height:64px;border-radius:50%;border:2px solid #ff8a6a88;background:#1a0c0acc;z-index:3;display:grid;place-items:center;cursor:pointer;color:#fff;font:700 14px Figtree,system-ui,sans-serif}
 #flareBtn svg{width:30px;height:30px}
 #flareBtn b{position:absolute;right:-2px;top:-2px;background:#c9372c;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px}
 #flareBtn.off{opacity:.35}
+#lampBtn{transform:translateX(calc(-100% - 8px));border-color:#ffd76a88;background:#17130acc}
+#lampBtn svg{width:32px;height:32px}
+#lampBtn.off{opacity:.45;border-color:#ffffff33}
 </style>
 <div id="hud" class="hidden">
   <span id="lvl"></span><span id="hearts"></span><span id="timer" class="chip"></span>
@@ -49,6 +52,7 @@ input{font:16px Figtree,system-ui,sans-serif}
     <span class="chip" id="extra"></span>
   </div>
 </div>
+<button id="lampBtn" class="hidden" aria-label="Lanterna"><svg viewBox="0 0 24 24"><path d="M3 9h8l6-4v14l-6-4H3z" fill="#ffd76a"/><path id="lampRays" d="M19 8l3-1.5M19 12h3.5M19 16l3 1.5" stroke="#ffd76a" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <button id="flareBtn" class="hidden" aria-label="Bengala"><svg viewBox="0 0 24 24"><path d="M10 10h4v12h-4z" fill="#c9372c"/><path d="M10 10h4v2h-4z" fill="#f4e3c1"/><path d="M12 1.5c2.2 2.6 3.2 4.3 3.2 5.8a3.2 3.2 0 0 1-6.4 0c0-1.5 1-3.2 3.2-5.8z" fill="#ffb347"/><path d="M12 5c1 1.2 1.4 2 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.6.4-1.4 1.4-2.6z" fill="#fff3c4"/></svg><b id="flareN">1</b></button>
 
 <style>
@@ -115,6 +119,7 @@ select.field{width:auto;min-width:150px}
   <p class="small" data-t="ctrlTouch"></p>
   <p class="small" data-t="ctrlKeys"></p>
   <p class="small" data-t="ctrlFlare"></p>
+  <p class="small" data-t="ctrlLamp"></p>
   <p class="small" data-t="zonesTxt"></p>
   <button class="big" data-back data-t="back"></button>
 </div>
@@ -166,7 +171,7 @@ const L={
 gl:{sub:'Non pestanexes',adventure:'Aventura',daily:'Reto diario',multi:'Multixogador',howto:'Como se xoga',back:'Volver',
 tag:'Baixa polo labirinto andar a andar. Mentres hai luz, as estatuas non se moven. No apagón… só as detén a túa lanterna.',
 goal:'Colle as chaves para abrir a reixa das escaleiras. As pilas recargan a lanterna e as bengalas deteñen as estatuas próximas.',
-ctrlTouch:'Dedo esquerdo: camiñar · Dedo dereito: apuntar a lanterna',ctrlKeys:'Teclado: WASD ou frechas · Rato: apuntar',ctrlFlare:'Botón central, espazo ou E: bengala',
+ctrlTouch:'Dedo esquerdo: camiñar · Dedo dereito: apuntar a lanterna',ctrlKeys:'Teclado: WASD ou frechas (Maiús: amodiño) · Rato: apuntar',ctrlLamp:'Botón da lanterna ou F: acender e apagar. Correr fai ruído e a luz delátate: as estatuas van onde te oen ou te ven.',ctrlFlare:'Botón central, espazo ou E: bengala',
 zonesTxt:'32 andares en catro zonas. Se te quedas sen vidas, volves ao comezo da zona.',
 zones:['As covas','As catacumbas','Os salóns de mármore','O templo de obsidiana'],zoneRange:'Andares −{a} a −{b}',
 floor:'Andar −{n}',lightsOff:'Apagón!',caught:'Collérote!',over:'Fin da partida',reached:'Chegaches ao andar −{n}',again:'Tentar de novo',retryZone:'Volver ao comezo da zona',
@@ -182,7 +187,7 @@ roundN:'Quenda {n}',escaped:'{n} escapou!',turned:'{n} quedou de pedra',lit:'Alu
 es:{sub:'No parpadees',adventure:'Aventura',daily:'Reto diario',multi:'Multijugador',howto:'Cómo se juega',back:'Volver',
 tag:'Baja por el laberinto planta a planta. Mientras hay luz, las estatuas no se mueven. En el apagón… solo las detiene tu linterna.',
 goal:'Coge las llaves para abrir la reja de las escaleras. Las pilas recargan la linterna y las bengalas detienen a las estatuas cercanas.',
-ctrlTouch:'Dedo izquierdo: caminar · Dedo derecho: apuntar la linterna',ctrlKeys:'Teclado: WASD o flechas · Ratón: apuntar',ctrlFlare:'Botón central, espacio o E: bengala',
+ctrlTouch:'Dedo izquierdo: caminar · Dedo derecho: apuntar la linterna',ctrlKeys:'Teclado: WASD o flechas (Mayús: despacio) · Ratón: apuntar',ctrlLamp:'Botón de la linterna o F: encender y apagar. Correr hace ruido y la luz te delata: las estatuas van adonde te oyen o te ven.',ctrlFlare:'Botón central, espacio o E: bengala',
 zonesTxt:'32 plantas en cuatro zonas. Si te quedas sin vidas, vuelves al principio de la zona.',
 zones:['Las cuevas','Las catacumbas','Los salones de mármol','El templo de obsidiana'],zoneRange:'Plantas −{a} a −{b}',
 floor:'Planta −{n}',lightsOff:'¡Apagón!',caught:'¡Te pillé!',over:'Fin de la partida',reached:'Llegaste a la planta −{n}',again:'Intentar de nuevo',retryZone:'Volver al principio de la zona',
@@ -198,7 +203,7 @@ roundN:'Turno {n}',escaped:'¡{n} escapó!',turned:'{n} se quedó de piedra',lit
 ca:{sub:'No parpellegis',adventure:'Aventura',daily:'Repte diari',multi:'Multijugador',howto:'Com es juga',back:'Tornar',
 tag:'Baixa pel laberint pis a pis. Mentre hi ha llum, les estàtues no es mouen. A l’apagada… només les atura la teva llanterna.',
 goal:'Agafa les claus per obrir la reixa de les escales. Les piles recarreguen la llanterna i les bengales aturen les estàtues properes.',
-ctrlTouch:'Dit esquerre: caminar · Dit dret: apuntar la llanterna',ctrlKeys:'Teclat: WASD o fletxes · Ratolí: apuntar',ctrlFlare:'Botó central, espai o E: bengala',
+ctrlTouch:'Dit esquerre: caminar · Dit dret: apuntar la llanterna',ctrlKeys:'Teclat: WASD o fletxes (Maj: a poc a poc) · Ratolí: apuntar',ctrlLamp:'Botó de la llanterna o F: encendre i apagar. Córrer fa soroll i la llum et delata: les estàtues van on et senten o et veuen.',ctrlFlare:'Botó central, espai o E: bengala',
 zonesTxt:'32 pisos en quatre zones. Si et quedes sense vides, tornes al començament de la zona.',
 zones:['Les coves','Les catacumbes','Els salons de marbre','El temple d’obsidiana'],zoneRange:'Pisos −{a} a −{b}',
 floor:'Pis −{n}',lightsOff:'Apagada!',caught:'T’he enxampat!',over:'Fi de la partida',reached:'Has arribat al pis −{n}',again:'Torna-ho a provar',retryZone:'Tornar al començament de la zona',
@@ -214,7 +219,7 @@ roundN:'Torn {n}',escaped:'{n} ha escapat!',turned:'{n} s’ha quedat de pedra',
 eu:{sub:'Ez kliskatu',adventure:'Abentura',daily:'Eguneko erronka',multi:'Jokalari anitz',howto:'Nola jokatu',back:'Itzuli',
 tag:'Jaitsi labirintoan solairuz solairu. Argia dagoen bitartean, estatuak ez dira mugitzen. Itzalaldian… zure linternak bakarrik geldiarazten ditu.',
 goal:'Hartu giltzak eskaileretako burdin-sarea irekitzeko. Pilek linterna kargatzen dute eta bengalek inguruko estatuak geldiarazten dituzte.',
-ctrlTouch:'Ezkerreko hatza: ibili · Eskuineko hatza: linterna zuzendu',ctrlKeys:'Teklatua: WASD edo geziak · Sagua: zuzendu',ctrlFlare:'Erdiko botoia, espazioa edo E: bengala',
+ctrlTouch:'Ezkerreko hatza: ibili · Eskuineko hatza: linterna zuzendu',ctrlKeys:'Teklatua: WASD edo geziak (Shift: poliki) · Sagua: zuzendu',ctrlLamp:'Linternaren botoia edo F: piztu eta itzali. Korrika egiteak zarata ateratzen du eta argiak salatzen zaitu: estatuak entzuten edo ikusten zaituzten lekura doaz.',ctrlFlare:'Erdiko botoia, espazioa edo E: bengala',
 zonesTxt:'32 solairu lau eremutan. Bizitzarik gabe geratzen bazara, eremuaren hasierara itzultzen zara.',
 zones:['Kobazuloak','Katakonbak','Marmolezko aretoak','Obsidianazko tenplua'],zoneRange:'−{a}etik −{b}era',
 floor:'−{n}. solairua',lightsOff:'Itzalaldia!',caught:'Harrapatu zaitut!',over:'Partida amaitu da',reached:'−{n}. solairura iritsi zara',again:'Saiatu berriro',retryZone:'Eremuaren hasierara itzuli',
@@ -338,7 +343,7 @@ let state='menu',mode='normal',level=1,lives=3,zone=0,LP=null;
 const P={x:1.5,y:1.5,a:0,walk:0,moving:false};
 let statues=[],spawnPos=[],items=[],torches=[],exitT={x:0,y:0},keysHave=0,keysNeed=0,battery=100,flares=1,flareList=[];
 let phase='lit',phaseT=0,phaseDur=1,flickOn=true,distF=null,distKey=-1,msg='',msg2='',msgT=0,msgDur=1,flash=0,flashCol='#fff',hbT=0,lockMsgT=0,poly=[];
-let dailyT=0,dailyDeaths=0,dailyOfficial=false;
+let dailyT=0,dailyDeaths=0,dailyOfficial=false,lampOn=true,stepT=0,rings=[],seeT=0,lastNoise=0;
 function showMsg(a,d,b){msg=a;msg2=b||'';msgT=msgDur=d}
 const curRange=()=>battery>0?RANGE:2.2;
 
@@ -363,7 +368,7 @@ function genLevel(p,seed){
   torches=[];for(let y=0;y<M.gh-1;y++)for(let x=0;x<M.gw;x++)if(M.g[y*M.gw+x]&&!M.g[(y+1)*M.gw+x]&&r()<.14)torches.push({x,y,ph:r()*6});
   flareList=[];distKey=-1;
 }
-function resetPositions(){P.x=1.5;P.y=1.5;distKey=-1;P.a=wall(2.5,1.5)?Math.PI/2:0;
+function resetPositions(){P.x=1.5;P.y=1.5;distKey=-1;rings=[];P.a=wall(2.5,1.5)?Math.PI/2:0;
   statues=spawnPos.map(p=>({x:p.x,y:p.y,tx:Math.floor(p.x),ty:Math.floor(p.y),a:Math.random()*6.28,pose:Math.random()*3|0,frozen:true,fast:p.fast}))}
 function setPhase(p,d){const prev=phase;phase=p;phaseT=phaseDur=d;
   if(p==='dark'){showMsg(t('lightsOff'),1.1);sClunk()}
@@ -375,6 +380,7 @@ function setPhase(p,d){const prev=phase;phase=p;phaseT=phaseDur=d;
 const keys={};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
   if((e.code==='Space'||e.code==='KeyE')&&!e.repeat)useFlare();
+  if(e.code==='KeyF'&&!e.repeat)toggleLamp();
   if((e.code==='Escape'||e.code==='KeyP')&&state==='play')pause();else if(e.code==='Escape'&&state==='pause')resume()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const SR=56,sticks={move:{id:null,ox:0,oy:0,dx:0,dy:0},aim:{id:null,ox:0,oy:0,dx:0,dy:0}};
@@ -390,7 +396,7 @@ function clearSticks(){for(const k in sticks){sticks[k].id=null;sticks[k].dx=sti
 /* ================= pantallas ================= */
 const SCREENS=['start','howto','zones','multi','room','res','pause'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));const ing=state==='play'||state==='pause';
-  $('hud').classList.toggle('hidden',!ing);$('flareBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lang').classList.toggle('hidden',id!=='start');$('langList').classList.add('hidden')}
+  $('hud').classList.toggle('hidden',!ing);$('flareBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lampBtn').classList.toggle('hidden',!ing||(mode==='multi'&&me.role!=='h'));$('lang').classList.toggle('hidden',id!=='start');$('langList').classList.add('hidden')}
 function showRes(title,lines,html,buttons){state=state==='play'?'res':state;
   $('res').innerHTML=`<h2>${esc(title)}</h2>${lines.map(l=>`<p class="tag">${esc(l)}</p>`).join('')}${html||''}`+buttons.map((b,i)=>`<button class="big${b.sec?' sec':''}" data-rb="${i}">${esc(b.label)}</button>`).join('');
   $('res').onclick=e=>{const b=e.target.closest('[data-rb]');if(b)buttons[+b.dataset.rb].fn()};show('res')}
@@ -405,7 +411,8 @@ $('zoneList').onclick=e=>{const b=e.target.closest('[data-z]');if(b&&!b.disabled
 function pause(){if(mode==='multi'){$('pause').classList.remove('hidden');return}state='pause';clearSticks();show('pause')}
 function resume(){if(mode==='multi'){$('pause').classList.add('hidden');return}state='play';show(null)}
 $('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('quitBtn').onclick=()=>{if(mode==='multi')leaveRoom();toMenu()};
-$('flareBtn').onclick=()=>useFlare();
+$('flareBtn').onclick=()=>useFlare();$('lampBtn').onclick=()=>toggleLamp();
+function toggleLamp(){if(state!=='play')return;lampOn=!lampOn;tone(lampOn?1500:900,.04,'square',.06);$('lampBtn').classList.toggle('off',!lampOn);$('lampRays').style.display=lampOn?'':'none'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&mode!=='multi')pause()});
 function toMenu(){state='menu';mode='normal';genLevel(levelParams(1),12345);resetPositions();setPhase('lit',999);show('start');applyLang()}
 
@@ -504,7 +511,7 @@ function onNet(m){const f=m.from;
     mT0=performance.now();mLimit=cfgM.limit*60;mEnded=false;caughtCD={};setPhase('lit',5);
     showMsg(cfgM.mode==='rot'?t('roundN',mRound+1):t('multi'),3,me.role==='h'?t('youH'):t('youS'));
     state='play';clearSticks();$('pause').classList.add('hidden');show(null);break}
-  case 'pos':{const o=others[f];if(!o)break;o.tx=m.x;o.ty=m.y;o.a=m.a;o.mv=m.mv;if(o.role==='s'&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3&&Math.random()<.05)o.pose=(o.pose+1)%3;o.last=performance.now();break}
+  case 'pos':{const o=others[f];if(!o)break;o.tx=m.x;o.ty=m.y;o.a=m.a;o.mv=m.mv;o.l=m.l;o.b=m.b;if(m.n>0&&me.role==='s'&&o.role==='h'){const dd=Math.hypot(m.x-P.x,m.y-P.y);if(dd<=m.n){rings.push({x:m.x,y:m.y,r:m.n,t:.6});noise(.07,.05+.15*(1-dd/m.n),220,1.4)}}if(o.role==='s'&&Math.hypot(o.tx-o.x,o.ty-o.y)>.3&&Math.random()<.05)o.pose=(o.pose+1)%3;o.last=performance.now();break}
   case 'phase':if(!isHost)setPhase(m.p,m.d);break;
   case 'take':{const it=items[m.i];if(!it||it.got)break;it.got=true;if(it.t==='key'){keysHave++;showMsg(t('keyGot'),1.2,keysHave+'/'+keysNeed)}break}
   case 'flare':flareList.push({x:m.x,y:m.y,t:8,max:8});break;
@@ -538,8 +545,8 @@ function onLobby(){state='lobby';renderRoom();show('room')}
 /* ================= lóxica de xogo ================= */
 function freeAt(x,y){const r=.28;return !(wall(x-r,y-r)||wall(x+r,y-r)||wall(x-r,y+r)||wall(x+r,y+r))}
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
-function lights(){const l=[];if(mode!=='multi'||(me.role==='h'&&!me.out&&!me.esc))l.push({x:P.x,y:P.y,a:P.a,r:curRange()});
-  if(mode==='multi')for(const id in others){const o=others[id];if(o.role==='h'&&!o.out&&!o.esc)l.push({x:o.x,y:o.y,a:o.a,r:RANGE})}return l}
+function lights(){const l=[];if(lampOn&&(mode!=='multi'||(me.role==='h'&&!me.out&&!me.esc)))l.push({x:P.x,y:P.y,a:P.a,r:battery>0?RANGE:1.5,dim:battery<=0,me:1});
+  if(mode==='multi')for(const id in others){const o=others[id];if(o.role==='h'&&!o.out&&!o.esc&&o.l!==0)l.push({x:o.x,y:o.y,a:o.a,r:o.b===0?1.5:RANGE,dim:o.b===0})}return l}
 function litAt(x,y){
   for(const f of flareList){const dx=x-f.x,dy=y-f.y,d=Math.hypot(dx,dy);if(d<FR&&castRay(f.x,f.y,Math.atan2(dy,dx),d)>=d-.45)return true}
   for(const l of lights()){const dx=x-l.x,dy=y-l.y,d=Math.hypot(dx,dy);if(d>l.r+.3)continue;const ang=Math.atan2(dy,dx);
@@ -547,16 +554,22 @@ function litAt(x,y){
   return false}
 function useFlare(){if(state!=='play'||flares<=0)return;if(mode==='multi'&&(me.role!=='h'||me.out||me.esc))return;flares--;
   if(mode==='multi')emit('flare',{x:P.x,y:P.y});else flareList.push({x:P.x,y:P.y,t:8,max:8});noise(.7,.22,2600,.5);tone(260,.35,'sawtooth',.06,900)}
+function alertSt(s,x,y){const gx=Math.floor(x),gy=Math.floor(y);if(s.df&&s.gx===gx&&s.gy===gy)return;s.gx=gx;s.gy=gy;s.df=bfs(gx,gy)}
+function seesPlayer(s,max){const d=Math.hypot(P.x-s.x,P.y-s.y);return d<=max&&castRay(s.x,s.y,Math.atan2(P.y-s.y,P.x-s.x),d)>=d-.3}
 function stepStatue(s,dt){
   const sp=LP.spd*(s.fast?1.45:1);let gx,gy;
-  if(Math.hypot(P.x-s.x,P.y-s.y)<1.1){gx=P.x;gy=P.y;s.tx=Math.floor(s.x);s.ty=Math.floor(s.y)}
+  if(seesPlayer(s,1.6)){gx=P.x;gy=P.y;s.tx=Math.floor(s.x);s.ty=Math.floor(s.y);alertSt(s,P.x,P.y)}
   else{gx=s.tx+.5;gy=s.ty+.5;
-    if(Math.hypot(gx-s.x,gy-s.y)<.03){const ci=s.ty*M.gw+s.tx;let bv=distF[ci],bx=s.tx,by=s.ty;
-      for(const [dx,dy] of DIRS){const nx=s.tx+dx,ny=s.ty+dy;if(wall(nx,ny))continue;const v=distF[ny*M.gw+nx];if(v>=0&&(bv<0||v<bv)){bv=v;bx=nx;by=ny}}
-      if(bx!==s.tx||by!==s.ty){s.tx=bx;s.ty=by;s.pose=(s.pose+1+(Math.random()*2|0))%3;const dp=Math.hypot(P.x-s.x,P.y-s.y);if(dp<8)noise(.3,.28*(1-dp/8)+.02,260+Math.random()*220,2)}
+    if(Math.hypot(gx-s.x,gy-s.y)<.03){let bx=s.tx,by=s.ty;const opts=[];
+      for(const [dx,dy] of DIRS){const nx=s.tx+dx,ny=s.ty+dy;if(!wall(nx,ny))opts.push([nx,ny])}
+      if(s.df){const here=s.df[s.ty*M.gw+s.tx];if(here<=0)s.df=null;else{let bv=here;for(const [nx,ny] of opts){const v=s.df[ny*M.gw+nx];if(v>=0&&v<bv){bv=v;bx=nx;by=ny}}}}
+      if(!s.df&&opts.length){const fw=opts.filter(o=>!(o[0]===s.px&&o[1]===s.py));const c=(fw.length?fw:opts)[Math.random()*(fw.length||opts.length)|0];bx=c[0];by=c[1]}
+      if(bx!==s.tx||by!==s.ty){s.px=s.tx;s.py=s.ty;s.tx=bx;s.ty=by;s.pose=(s.pose+1+(Math.random()*2|0))%3;const dp=Math.hypot(P.x-s.x,P.y-s.y);if(dp<8)noise(.3,.28*(1-dp/8)+.02,260+Math.random()*220,2)}
       gx=s.tx+.5;gy=s.ty+.5}}
-  const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>1e-4){const m=Math.min(sp*dt,d);s.x+=dx/d*m;s.y+=dy/d*m;s.a=Math.atan2(dy,dx)}
+  const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>1e-4){const m=Math.min(sp*(s.df?1:.6)*dt,d);s.x+=dx/d*m;s.y+=dy/d*m;s.a=Math.atan2(dy,dx)}
 }
+function footstep(m){const R=.8+6.5*m*m;lastNoise=Math.max(lastNoise,R);noise(.07,.025+.2*m*m,160+m*260,1.4);rings.push({x:P.x,y:P.y,r:R,t:.6});
+  if(mode!=='multi')for(const s of statues)if(Math.hypot(s.x-P.x,s.y-P.y)<=R)alertSt(s,P.x,P.y)}
 function caughtLocal(){sCaught();flash=1;flashCol='#a00';try{navigator.vibrate&&navigator.vibrate(250)}catch(e){}
   if(mode==='daily'){dailyDeaths++;resetPositions();setPhase('lit',3);showMsg(t('caught'),1.6);return}
   lives--;if(lives<=0){gameOver();return}resetPositions();setPhase('lit',3.5);showMsg(t('caught'),1.8)}
@@ -566,16 +579,18 @@ function update(dt){
   // movemento
   let mx=sticks.move.dx,my=sticks.move.dy;
   if(keys.KeyW||keys.ArrowUp)my-=1;if(keys.KeyS||keys.ArrowDown)my+=1;if(keys.KeyA||keys.ArrowLeft)mx-=1;if(keys.KeyD||keys.ArrowRight)mx+=1;
-  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  if(keys.ShiftLeft||keys.ShiftRight){mx*=.45;my*=.45}
+  let m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m;m=1}
   let canMove=active;const statueFree=phase==='dark'&&!litAt(P.x,P.y);
   if(multi&&me.role==='s')canMove=active&&statueFree;
   P.moving=canMove&&m>.08;
-  if(P.moving){const sp=multi&&me.role==='s'?3.3:3.1;P.walk+=dt*m*13;const nx=P.x+mx*sp*dt,ny=P.y+my*sp*dt;if(freeAt(nx,P.y))P.x=nx;if(freeAt(P.x,ny))P.y=ny;if(multi&&me.role==='s')P.a=Math.atan2(my,mx)}
+  if(P.moving){const sp=multi&&me.role==='s'?3.3:3.1;P.walk+=dt*m*13;const nx=P.x+mx*sp*dt,ny=P.y+my*sp*dt;if(freeAt(nx,P.y))P.x=nx;if(freeAt(P.x,ny))P.y=ny;if(multi&&me.role==='s')P.a=Math.atan2(my,mx);else{stepT-=dt*(1.6+2.6*m);if(stepT<=0){stepT=1;footstep(m)}}}
   // luz
   if(!multi||isHost){phaseT-=dt;if(phase==='flicker'&&Math.random()<dt*10){flickOn=!flickOn;if(!flickOn)sBuzz()}
     if(phaseT<=0){if(phase==='lit')setPhase('flicker',1.3);else if(phase==='flicker')setPhase('dark',LP.darkD);else setPhase('lit',LP.litD);if(multi)send('phase',{p:phase,d:phaseDur})}}
   else{phaseT-=dt;if(phase==='flicker'&&Math.random()<dt*10){flickOn=!flickOn;if(!flickOn)sBuzz()}}
-  if(iAmH&&active&&phase==='dark')battery=Math.max(0,battery-dt*6);
+  if(iAmH&&active&&phase==='dark'&&lampOn)battery=Math.max(0,battery-dt*6);
+  for(const r of rings)r.t-=dt;rings=rings.filter(r=>r.t>0);
   for(const f of flareList)f.t-=dt;flareList=flareList.filter(f=>f.t>0);
   if(mode==='daily')dailyT+=dt;
   // obxectos
@@ -585,7 +600,7 @@ function update(dt){
     if(it.t==='key'){tone(880,.12,'triangle',.15);setTimeout(()=>tone(1320,.25,'triangle',.15),90)}
     if(multi)emit('take',{i});else{it.got=true;if(it.t==='key'){keysHave++;showMsg(t('keyGot'),1.3,keysHave+'/'+keysNeed)}}});
   // estatuas IA
-  if(!multi){const key=Math.floor(P.y)*M.gw+Math.floor(P.x);if(key!==distKey){distKey=key;distF=bfs(Math.floor(P.x),Math.floor(P.y))}
+  if(!multi){seeT-=dt;if(seeT<=0){seeT=.4;const shining=phase!=='dark'||(lampOn&&battery>0);if(shining)for(const s of statues)if(seesPlayer(s,8))alertSt(s,P.x,P.y)}
     let nearest=99;
     for(const s of statues){s.frozen=phase!=='dark'||litAt(s.x,s.y);if(!s.frozen){stepStatue(s,dt);const d=Math.hypot(P.x-s.x,P.y-s.y);nearest=Math.min(nearest,d);if(d<.6){caughtLocal();return}}}
     for(const s of statues){const dx=P.x-s.x,dy=P.y-s.y,d=Math.hypot(dx,dy);if(d<.6&&d>1e-3){const nx=s.x+dx/d*.6,ny=s.y+dy/d*.6;if(freeAt(nx,ny)){P.x=nx;P.y=ny}}}
@@ -595,7 +610,7 @@ function update(dt){
     if(me.role==='s'&&active&&statueFree){for(const id in others){const o=others[id];if(o.role!=='h'||o.out||o.esc)continue;if(Math.hypot(o.x-P.x,o.y-P.y)<.65&&!(caughtCD[id]>performance.now())){caughtCD[id]=performance.now()+1500;emit('caught',{v:id})}}}
     if(me.role==='h'&&active){let nearest=99;for(const id in others){const o=others[id];if(o.role!=='s')continue;const d=Math.hypot(o.x-P.x,o.y-P.y);nearest=Math.min(nearest,d);
       if(d<.6&&d>1e-3){const nx=o.x+(P.x-o.x)/d*.6,ny=o.y+(P.y-o.y)/d*.6;if(freeAt(nx,ny)){P.x=nx;P.y=ny}}}heartbeat(dt,nearest)}
-    posT-=dt;if(posT<=0&&active){posT=.11;send('pos',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),a:+P.a.toFixed(2),mv:P.moving})}
+    posT-=dt;if(posT<=0&&active){posT=.11;send('pos',{x:+P.x.toFixed(2),y:+P.y.toFixed(2),a:+P.a.toFixed(2),mv:P.moving,l:lampOn?1:0,b:battery>0?1:0,n:+lastNoise.toFixed(1)});lastNoise=0}
     if(isHost){checkWin()}}
   // saída
   if(iAmH&&active&&Math.floor(P.x)===exitT.x&&Math.floor(P.y)===exitT.y){
@@ -669,8 +684,8 @@ function render(){
   // luces (cono)
   const darkA=phase==='dark'?.975:phase==='flicker'?(flickOn?.3:.93):.3;
   const Ls=lights(),polys=[];const coneOn=!(battery<15&&Math.random()<.12);
-  for(const l of Ls){const pl=rayPoly(l.x,l.y,l.a-HALF,l.a+HALF,l.r,56,sx,sy);polys.push({pl,x:sx(l.x),y:sy(l.y),r:l.r,mine:l.x===P.x&&l.y===P.y});
-    if(darkA>.5&&(coneOn||!(l.x===P.x&&l.y===P.y))){ctx.fillStyle='rgba(255,215,140,.13)';fillPoly(ctx,pl,sx(l.x),sy(l.y))}}
+  for(const l of Ls){const pl=rayPoly(l.x,l.y,l.a-HALF,l.a+HALF,l.r,56,sx,sy);polys.push({pl,x:sx(l.x),y:sy(l.y),r:l.r,mine:!!l.me,dim:l.dim});
+    if(darkA>.5&&(coneOn||!l.me)){ctx.fillStyle=l.dim?'rgba(255,215,140,.05)':'rgba(255,215,140,.13)';fillPoly(ctx,pl,sx(l.x),sy(l.y))}}
   // entidades por fila con paredes 2.5D
   const ents=[];
   for(const s of statues)ents.push({y:s.y,d:()=>drawStatue(sx(s.x),sy(s.y),s.a,s.pose,s.fast)});
@@ -697,13 +712,15 @@ function render(){
   while(ei<ents.length){ents[ei].d();ei++}
   // escuridade
   dctx.setTransform(DPR,0,0,DPR,0,0);dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,W,H);dctx.fillStyle=`rgba(4,3,2,${darkA})`;dctx.fillRect(0,0,W,H);dctx.globalCompositeOperation='destination-out';
-  for(const q of polys){if(q.mine&&!coneOn)continue;const g=dctx.createRadialGradient(q.x,q.y,T*.3,q.x,q.y,q.r*T);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.65,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;fillPoly(dctx,q.pl,q.x,q.y);cut(dctx,q.x,q.y,T*1.1,.8)}
+  for(const q of polys){if(q.mine&&!coneOn)continue;const k=q.dim?.42:1,g=dctx.createRadialGradient(q.x,q.y,T*.3,q.x,q.y,q.r*T);g.addColorStop(0,`rgba(0,0,0,${k})`);g.addColorStop(.65,`rgba(0,0,0,${.85*k})`);g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;fillPoly(dctx,q.pl,q.x,q.y);if(!q.dim)cut(dctx,q.x,q.y,T*1.1,.8)}
+  if(!(mode==='multi'&&(me.out||me.esc||me.role==='s')))cut(dctx,sx(P.x),sy(P.y),T*.9,.55);
   for(const f of flareList){if(!f.poly)continue;const fx=sx(f.x),fy=sy(f.y),g3=dctx.createRadialGradient(fx,fy,1,fx,fy,FR*T);g3.addColorStop(0,'rgba(0,0,0,1)');g3.addColorStop(.6,'rgba(0,0,0,.8)');g3.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g3;fillPoly(dctx,f.poly)}
   if(litPhase)for(const tc of torches){const fx=sx(tc.x+.5),fy=sy(tc.y+1);if(fx<-T*4||fx>W+T*4||fy<-T*4||fy>H+T*4)continue;cut(dctx,fx,fy,T*(2.6+Math.sin(tm*9+tc.ph)*.1),.9)}
   if(mode==='multi'&&me.role==='s'&&!me.out)cut(dctx,sx(P.x),sy(P.y),T*3.4,.75);
   if(!litPhase){const ex=sx(exitT.x+.5),ey=sy(exitT.y+.5);cut(dctx,ex,ey,T*.9,open?.55:.25)}
   ctx.drawImage(dk,0,0,W,H);
   if(litPhase){ctx.globalCompositeOperation='lighter';for(const tc of torches){const fx=sx(tc.x+.5),fy=sy(tc.y+1)-h*.6;if(fx<-T*3||fx>W+T*3||fy<-T*3||fy>H+T*3)continue;const g=ctx.createRadialGradient(fx,fy,1,fx,fy,T*1.6);g.addColorStop(0,'rgba(255,150,60,.22)');g.addColorStop(1,'rgba(255,150,60,0)');ctx.fillStyle=g;ctx.fillRect(fx-T*1.6,fy-T*1.6,T*3.2,T*3.2)}ctx.globalCompositeOperation='source-over'}
+  for(const rg of rings){const k=rg.t/.6;ctx.strokeStyle=`rgba(235,225,205,${.32*k})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(sx(rg.x),sy(rg.y),Math.max(1,rg.r*T*(1-k*.55)),0,7);ctx.stroke()}
   // nomes no multixogador
   if(mode==='multi'){ctx.font='700 12px Figtree, system-ui, sans-serif';ctx.textAlign='center';for(const id in others){const o=others[id];if(o.out||o.esc||o.role!==me.role)continue;ctx.fillStyle='#000a';ctx.fillText(nameOf(id),sx(o.x)+1,sy(o.y)-T*.55+1);ctx.fillStyle='#efe7d6';ctx.fillText(nameOf(id),sx(o.x),sy(o.y)-T*.55)}}
   // viñeta
