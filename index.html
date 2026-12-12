@@ -134,6 +134,7 @@ body.scared #hud,body.scared .ctrlbtn,body.scared button:not(.big){visibility:hi
   <p class="small" data-t="ctrlLamp"></p>
   <p class="small" data-t="ctrlFetch"></p>
   <p class="small" data-t="zonesTxt"></p>
+  <button class="big sec scareBtn"></button>
   <button class="big" data-back data-t="back"></button>
 </div>
 
@@ -173,6 +174,7 @@ body.scared #hud,body.scared .ctrlbtn,body.scared button:not(.big){visibility:hi
   <h2 data-t="paused"></h2>
   <p class="tag" id="pauseInfo"></p>
   <button class="big" id="resumeBtn" data-t="resume"></button>
+  <button class="big sec scareBtn"></button>
   <button class="big sec" id="quitBtn" data-t="quit"></button>
 </div>
 
@@ -305,7 +307,13 @@ function showMemories(){const mk=memMask(),ms=t('mems');
   showRes(t('memList'),[`${ms.filter((_,i)=>mk>>i&1).length}/${ms.length}`],`<div class="panel">${ord.map(i=>[ms[i],i]).map(([m,i],k)=>mk>>i&1?`<p><b>${esc(m[0])}</b><br><span class="small">${esc(m[1])}</span></p>`:`<p class="small">${k+1}. ${esc(t('memNone'))}</p>`).join('')}${diaryHtml()}</div>`,[{label:t('back'),fn:()=>{renderZones();show('zones')}}])}
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function applyLang(){
+Object.assign(L.gl,{"scareMode": "Ao atraparte: {v}", "scareOn": "susto", "scareOff": "suave"});
+Object.assign(L.es,{"scareMode": "Al atraparte: {v}", "scareOn": "susto", "scareOff": "suave"});
+Object.assign(L.ca,{"scareMode": "Quan t'atrapen: {v}", "scareOn": "ensurt", "scareOff": "suau"});
+Object.assign(L.eu,{"scareMode": "Harrapatzean: {v}", "scareOn": "ikara", "scareOff": "leuna"});
+const softMode=()=>store.get('lbf_soft','')==='1';
+function scareLbl(){document.querySelectorAll('.scareBtn').forEach(b=>b.textContent=t('scareMode',{v:t(softMode()?'scareOff':'scareOn')}))}
+function applyLang(){scareLbl();{const cf=document.querySelector('#howto [data-t="ctrlFetch"]');if(cf)cf.style.display=store.get('lbf_end','')?'':'none'}
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   document.documentElement.lang=lang;$('langCur').innerHTML=FLAGS[lang];
   $('langList').innerHTML=Object.keys(FLAGS).filter(k=>k!==lang).map(k=>`<button data-l="${k}" aria-label="${k}">${FLAGS[k]}</button>`).join('');
@@ -497,7 +505,7 @@ $('zoneList').onclick=e=>{const b=e.target.closest('[data-z]');if(b&&!b.disabled
 function pause(){$('pauseInfo').innerHTML=pauseInfo();if(mode==='multi'){$('pause').classList.remove('hidden');return}state='pause';clearSticks();show('pause')}
 function pauseInfo(){const fl=mode==='home'?17-homeK:mode==='normal'?level:0;let h=fl?`<b>${esc(t('floor',fl))}</b> · ${esc(t('zones')[zone])}`:esc(t('zones')[zone]);if(mode==='normal'||mode==='home')h+=`<br>${esc(t('memList'))}: ${t('mems').filter((_,i)=>memMask()>>i&1).length}/${t('mems').length}`;return h}
 function resume(){if(mode==='multi'){$('pause').classList.add('hidden');return}state='play';show(null)}
-$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('quitBtn').onclick=()=>{if(mode==='multi')leaveRoom();toMenu()};
+document.querySelectorAll('.scareBtn').forEach(b=>b.onclick=()=>{store.set('lbf_soft',softMode()?'':'1');scareLbl();if(!softMode())sScream();else sCaught()});$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('quitBtn').onclick=()=>{if(mode==='multi')leaveRoom();toMenu()};
 $('flareBtn').onclick=()=>useFlare();$('fetchBtn').onclick=()=>isCoop()?coopBark():dogFetch();$('lampBtn').onclick=()=>toggleLamp();
 function toggleLamp(){if(state!=='play')return;lampOn=!lampOn;tone(lampOn?1500:900,.04,'square',.06);$('lampBtn').classList.toggle('off',!lampOn);$('lampRays').style.display=lampOn?'':'none'}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&mode!=='multi')pause()});
@@ -744,7 +752,7 @@ function updCritters(dt){
       if(d<.55){rings.push({x:P.x,y:P.y,r:8,t:.6});for(const s of statues)if(Math.hypot(s.x-P.x,s.y-P.y)<=8)alertSt(s,P.x,P.y);tone(180,.6,'sine',.2,60);noise(.5,.2,500,.8);flash=.6;flashCol='#000';const f=farTile();c.x=f.x;c.y=f.y;c.flee=4}}}
   mothMsg-=dt}
 function drawMoth(c,x,y){const w=Math.abs(Math.sin(c.ph))*T*.13+T*.03;ctx.fillStyle='rgba(235,225,200,.85)';ctx.beginPath();ctx.ellipse(x-w*.6,y,w,T*.07,.4,0,7);ctx.ellipse(x+w*.6,y,w,T*.07,-.4,0,7);ctx.fill();circ(x,y,T*.035,'#5a4a38')}
-function caughtLocal(st){if(scare)return;try{navigator.vibrate&&navigator.vibrate([60,40,220])}catch(e){}clearSticks();startScare(st,caughtAfter,true)}
+function caughtLocal(st){if(scare)return;if(softMode()){sCaught();caughtAfter();flashCol='#1a0e08';shake=.15;return}try{navigator.vibrate&&navigator.vibrate([60,40,220])}catch(e){}clearSticks();startScare(st,caughtAfter,true)}
 function caughtAfter(){flash=1;flashCol='#a00';shake=.45;
   if(mode==='home'&&dog){dog.x=1.5;dog.y=1.5;dog.tx=1;dog.ty=1;dog.st='follow';if(dog.carry){dog.carry.got=false;dog.carry=null}}
   if(mode==='daily'){dailyDeaths++;resetPositions();setPhase('lit',3);showMsg(t('caught'),1.6);return}
@@ -1045,7 +1053,7 @@ function camTarget(){if(mode==='multi'&&(me.out||me.esc)){for(const id in others
 
 /* ===== Susto en primeira persoa ao ser atrapado ===== */
 let scare=null;
-function startScare(s,after,block){const Z=ZONES[zone]||ZONES[0];scare={t:0,after,block:!!block,col:Z.stat,red:!!(s&&(s.fast||s.eyes))||zone===3,seed:Math.random()*1000,claw:Math.random()<.5?1:-1};sScream()}
+function startScare(s,after,block){if(softMode()){sCaught();flash=1;flashCol='#1a0e08';if(after)after();return}const Z=ZONES[zone]||ZONES[0];scare={t:0,after,block:!!block,col:Z.stat,red:!!(s&&(s.fast||s.eyes))||zone===3,seed:Math.random()*1000,claw:Math.random()<.5?1:-1};sScream()}
 function updScare(dt){if(!scare)return;scare.t+=dt;if(scare.t>=1.3){const a=scare.after;scare=null;if(a)a()}}
 function sScream(){const a=ac();if(!a)return;const n=a.currentTime,out=a.createGain();out.gain.setValueAtTime(.0001,n);out.gain.exponentialRampToValueAtTime(.55,n+.03);out.gain.setValueAtTime(.55,n+.55);out.gain.exponentialRampToValueAtTime(.0001,n+1.15);
   const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1300,n);bp.frequency.linearRampToValueAtTime(900,n+1);bp.Q.value=1.1;bp.connect(out);out.connect(a.destination);
